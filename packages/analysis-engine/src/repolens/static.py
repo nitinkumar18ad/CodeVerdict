@@ -100,10 +100,13 @@ def normalize(tool, raw, source):
 def analyze(snapshot: dict, sources: dict[str, bytes], runner=sandbox) -> dict:
     findings, metrics, coverage = {}, [], []
     revision = snapshot["sha"]
+    missing = []
     unavailable = False
     for entry in snapshot["files"]:
         path = entry["path"]
         if path not in sources:
+            if not entry.get('exclusion'):
+                missing.append(path)
             continue
         data = sources[path]
         digest = hashlib.sha256(data).hexdigest()
@@ -117,10 +120,10 @@ def analyze(snapshot: dict, sources: dict[str, bytes], runner=sandbox) -> dict:
             tools.append("eslint")
         try:
             result = {} if unavailable else runner(ext, data)
-        except (OSError, subprocess.CalledProcessError):
+        except OSError:
             unavailable = True
             result = {}
-        except (subprocess.TimeoutExpired, ValueError):
+        except (subprocess.SubprocessError, ValueError):
             result = {}
         for tool in tools:
             check = {"path": path, "tool": tool, "status": "failed"}
@@ -151,10 +154,11 @@ def analyze(snapshot: dict, sources: dict[str, bytes], runner=sandbox) -> dict:
                 origin = {"tool": tool, "version": VERSIONS[tool], "rule": code}
                 if origin not in finding.provenance:
                     finding.provenance.append(origin)
-    failed = any(c["status"] != "ok" for c in coverage)
+    failed = bool(missing) or any(c["status"] != "ok" for c in coverage)
     excluded = [{"path": f["path"], "reason": f["exclusion"]} for f in snapshot["files"]
                 if f.get("exclusion")]
-    return {"sha": revision, "status": "partial" if failed else "complete" if coverage else "empty",
+    status = "partial" if failed else "complete" if coverage else "empty"
+    return {"sha": revision, "status": status, "missing_sources": missing,
             "versions": VERSIONS, "checks": coverage, "exclusions": excluded,
             "metrics": metrics, "findings": [f.model_dump(mode="json") for f in findings.values()]}
 

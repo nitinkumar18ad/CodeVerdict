@@ -85,9 +85,53 @@ def test_js_scanners(ext):
 
 @LIVE
 def test_secret_redaction():
-    canary = "ghp_" + "AbC123" * 6
+    canary = "ghp_" + hashlib.sha256(b"repolens-test-only").hexdigest()[:36]
     files = {"package.json": json.dumps({"token": canary}).encode()}
     report = analyze(snapshot(files), files)
     assert canary not in json.dumps(report)
     assert report["status"] == "complete", report["checks"]
     assert report["findings"][0]["category"] == "security"
+
+
+def test_missing_source_is_incomplete():
+    files = {"a.py": b"pass", "b.ts": b"debugger;"}
+    report = analyze(snapshot(files), {"a.py": b"pass"},
+                     lambda *_: {"ruff": [], "radon": [], "gitleaks": []})
+    assert report["status"] == "partial"
+    assert report["missing_sources"] == ["b.ts"]
+
+
+@LIVE
+def test_cli_pipeline(monkeypatch, capsys):
+    import sys
+    from functools import partial
+
+    import httpx
+    from repolens import static
+    from repolens.cli import main
+
+    content = b"import os\n"
+    oid = hashlib.sha1(b"blob 10\0" + content).hexdigest()
+    tree = "c" * 40
+    endpoints = {
+        "": {"id": 1, "private": False, "default_branch": "main", "full_name": "demo/app"},
+        "/commits/main": {"sha": "a" * 40, "commit": {"tree": {"sha": tree}}},
+        "/git/trees/" + tree: {
+            "truncated": False, "sha": tree,
+            "tree": [dict(type="blob", mode="100644", path="demo.py", size=10, sha=oid)],
+        },
+    }
+
+    def get(request):
+        path = request.url.path.removeprefix("/repos/demo/app")
+        if path == "/git/blobs/" + oid:
+            return httpx.Response(200, content=content)
+        return httpx.Response(200, json=endpoints[path])
+
+    mock_import = partial(static.ingest, transport=httpx.MockTransport(get))
+    monkeypatch.setattr(static, "ingest", mock_import)
+    monkeypatch.setattr(sys, "argv", ["repolens-import", "https://github.com/demo/app", "--static"])
+    assert main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "complete"
+    assert report["findings"][0]["rule"] == "unused-import"

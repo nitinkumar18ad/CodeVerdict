@@ -2,6 +2,30 @@
 
 Phase 3 adds public GitHub ingestion through the shared engine and local CLI. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
 
+## Run Phase 4 static checks
+
+Install the updated engine as described below. With Linux containers enabled, build the trusted scanner image from this checkout and run the CLI on an authorized public repository.
+
+```powershell
+docker build -t repolens-scanners:1 scanners
+repolens-import https://github.com/OWNER/REPOSITORY --ref main --static
+$env:SCANNER_TESTS="1"
+python -m pytest tests/test_static.py
+```
+
+Each selected file is streamed into a separate non-root container with no network, host mounts or repository configuration. The container has a read-only root filesystem, a 16 MiB disposable temporary filesystem, one CPU, 512 MiB memory and a 35-second timeout. Build only from a trusted checkout. The scanner never installs dependencies from imported repositories.
+
+| Tool | Scope |
+|---|---|
+| Ruff 0.13.0 | Python unused imports and locals, unresolved names, repeated keys and complexity |
+| Radon 6.0.1 | Python function and method complexity |
+| ESLint 9.35.0 | JS, JSX, TS and TSX complexity, duplicate keys, unreachable code, constant conditions and debugger statements |
+| Gitleaks 8.24.3 | Potential secrets in eligible source files and selected manifests |
+
+The report lists each attempted check, exclusions, missing sources, metrics and suspected findings. Complexity above 10 triggers a finding. Matching revision, file, canonical rule and starting line merge into one observation with combined tool provenance. This can combine separate same-line occurrences. Locations and file digests identify evidence. All source excerpts and raw scanner messages are withheld, including on failure.
+
+Exit 0 means all applicable checks completed, even with findings. Exit 2 indicates incomplete or empty coverage, or invalid CLI arguments. Exit 1 indicates an import failure. A complete scan only covers selected files and rules. It is not a security certification or quality score. Large repositories incur one Docker startup per selected file. Scanner tests use synthetic fixtures.
+
 ## Import a public repository
 
 After the package installation steps below, run the following without Docker or API keys.
