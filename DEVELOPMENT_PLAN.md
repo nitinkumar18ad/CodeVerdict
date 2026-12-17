@@ -1,0 +1,50 @@
+# RepoLens AI | Development plan
+
+**Phase 2 is in progress.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 2 checks
+
+- [x] Created package layouts, dependency pins, FastAPI probes, local configuration, Compose, migration, vector initializer and CI.
+- [x] Built and installed three local packages without external dependencies. Engine tests, syntax compilation and Compose configuration validation passed.
+- [ ] Resolve and verify external pins, run Ruff and API tests. PyPI access was blocked locally.
+- [ ] Run PostgreSQL migration round trip and Qdrant initialization twice, then test readiness. Docker engine was unavailable. See README.md for commands.
+
+## Phase 1 checklist
+
+- [x] Define MVP, exclusions, cost assumptions, scoring and acceptance tests in [PROJECT_SPEC.md](PROJECT_SPEC.md).
+- [x] Document boundaries, trade-offs, schema, finding contract, HTTP API, workflow, MCP tools, threat model and folder layout in [ARCHITECTURE.md](ARCHITECTURE.md).
+- [x] Sequence implementation and define evidence needed to advance.
+- [x] Received authorization to start Phase 2. External model calls remain disabled.
+
+## Implementation sequence
+
+Each phase starts after its dependencies pass. Update this file and the README with commands, tested versions, limitations and results at each milestone. Keep the engine runnable before starting UI work.
+
+| Phase | Pending work in order | Evidence to advance |
+|---|---|---|
+| 2 · Initialization | Check official compatibility matrices, select stable Python and Node versions, lock dependencies, create shared package, FastAPI health route, PostgreSQL migration, Qdrant collection, Compose profile, env template, lint and CI | Clean install, health checks, migration up/down and package import tests pass |
+| 3 · Ingestion | Validate GitHub URL, pin SHA, enforce limits, classify files, parse symbols and imports, record exclusions | Fixture trees for all languages, moving branch, invalid paths, rate limits and truncated trees pass |
+| 4 · Static baseline | Isolate trusted scanners, implement redaction, normalize results, map complexity rules, deduplicate and record coverage | Local command produces real findings on labeled fixtures and reports missing tools without false passes |
+| 5 · Retrieval | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
+| 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
+| 7 · Verification | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
+| 8 · MCP | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
+| 9 · Web | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
+| 10 · Advanced integrations | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
+| 11 · Evaluation | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
+| 12 · Release | Harden images, verify restoration, load-test worker limits, check licensing, choose open-source license with owner, document deployment and rollback | Fresh-machine installation, recovery drill, CI and live demonstration pass |
+
+Phase 10 is outside the MVP. Run Phase 11 evaluation and the essential Phase 12 release checks immediately after Phase 9 for the first release. Repeat them after advanced integrations.
+
+## Evaluation protocol
+
+Begin labels in Phase 3. Include known defects, clean controls, ambiguous lookalikes, cross-file logic, performance cases, approved defensive fixtures and historical before/after revisions. Use Crisis-Scope only when access is supplied. For its missing-data case, inspect the pinned implementation and expected behavior before assigning a label. Keep related revisions together when separating tuning and held-out cases.
+
+Freeze SHA, policy, tool and model versions, prompt digest, budget and reference ranges. Run static only, model only with fixed excerpts, and hybrid retrieval on the same cases. Record repeated model trials separately. Match predictions one-to-one by issue class, file and overlapping labeled range. Count extra predictions as false positives and unmatched labels as false negatives. Report suspected and confirmed results separately.
+
+- Precision = TP / (TP + FP). Recall = TP / (TP + FN). F1 = 2TP / (2TP + FP + FN).
+- False positive rate = clean cases with any false alert / labeled clean cases. Mark undefined denominators unknown.
+- Measure citation resolution and human-judged claim support separately. Record correct fixes / assessed fixes using trusted regression fixtures, and list unassessed fixes.
+- Report retrieval hit@5, median and p95 elapsed time, token totals, retry counts and actual cost per completed analysis. Include failed runs separately.
+
+No benchmarks have been run. Release decisions must cite measured results and outstanding risks.
