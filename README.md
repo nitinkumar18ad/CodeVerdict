@@ -1,6 +1,6 @@
 # RepoLens AI
 
-Phase 3 adds public GitHub ingestion through the shared engine and local CLI. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
+RepoLens provides local command-line review and a [standalone MCP server](mcp-server/README.md) with 11 read-only tools. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
 
 ## Phase 7 verification and scoring
 
@@ -108,7 +108,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python scripts/configure.py
 python -m pip install -r requirements.lock
-python -m pip install --no-deps --no-build-isolation -e packages/analysis-engine -e packages/storage -e backend
+python -m pip install --no-deps --no-build-isolation -e packages/analysis-engine -e packages/storage -e backend -e mcp-server
 python -m pip check
 ruff check .
 python -m pytest

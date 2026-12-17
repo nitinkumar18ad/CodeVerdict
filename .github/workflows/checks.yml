@@ -23,7 +23,7 @@ jobs:
           python-version: "3.13"
       - run: |
           python -m pip install -r requirements.lock
-          python -m pip install --no-build-isolation --no-deps -e packages/analysis-engine -e packages/storage -e backend
+          python -m pip install --no-build-isolation --no-deps -e packages/analysis-engine -e packages/storage -e backend -e mcp-server
           python -m pip check
           ruff check .
           python -m pytest
@@ -47,6 +47,8 @@ jobs:
         run: |
           repolens-search setup
           RETRIEVAL_TESTS=1 python -m pytest -s tests/test_retrieval.py
+      - name: Exercise standalone MCP with a public snapshot, scanner image and local model
+        run: MCP_LIVE=1 python -m pytest -q tests/test_mcp.py
       - name: Public GitHub ingestion smoke test
         if: github.event_name == 'push'
         run: |

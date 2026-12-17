@@ -1,6 +1,15 @@
 # RepoLens AI | Development plan
 
-**Phase 7 is implemented. Phase 8 is pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 8 is implemented. Phase 9 is pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 8 checks
+
+- [x] Package an independent FastMCP stdio process on the official Python SDK with 11 read-only tools.
+- [x] Restrict imports to configured public repositories and bind anonymous session handles to immutable snapshots.
+- [x] Reuse the shared scanner, verification, scoring, dependency and embedding code. Withhold unscreened files.
+- [x] Exercise the tool contract and report parity with a separate SDK client. CI also runs a pinned public repository against Docker and MiniLM.
+- [x] Document local setup, permissions, limits and client configuration in [the MCP guide](mcp-server/README.md).
+- Deferred per design: hosted transports, GitHub writes, PR and coverage tools. Gemini stays offline.
 
 ## Phase 7 checks
 
@@ -65,7 +74,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 5 · Retrieval (complete) | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
 | 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
 | 7 · Verification (implemented) | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
-| 8 · MCP | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
+| 8 · MCP (implemented) | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
 | 9 · Web | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
 | 10 · Advanced integrations | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
 | 11 · Evaluation | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
