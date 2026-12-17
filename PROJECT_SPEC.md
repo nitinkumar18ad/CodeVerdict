@@ -48,4 +48,4 @@ Using [Google's Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) f
 - Verify dashboard filters and source links. Compare normalized API and MCP reports for identical input, policy and recorded model output.
 - Publish a reproducible three-way evaluation with raw counts, limitations and costs. Require every displayed citation to resolve and zero unsupported confirmed claims on the release fixtures. Review hybrid precision and recall against static before enabling hybrid by default.
 
-See [architecture](ARCHITECTURE.md) and [delivery plan](DEVELOPMENT_PLAN.md). No implementation or benchmark results are claimed.
+See [architecture](ARCHITECTURE.md) and [delivery plan](DEVELOPMENT_PLAN.md). For implementation status and measured limits, see the [Phase 11 evaluation](evaluations/RESULTS.md).

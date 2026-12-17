@@ -76,7 +76,6 @@ def test_freeze_and_replay(tmp_path):
             c for c in context if c["path"] == path and c["start_line"] <= line <= c["end_line"]
         )
         for mode in TRIALS[1:]:
-
             selected = context if mode.startswith("hybrid") else [target]
 
             def retrieve(_, rows=selected, target=target):
@@ -93,3 +92,27 @@ def test_freeze_and_replay(tmp_path):
             safe = trace(dict(row, secret="CANARY", prompt="CANARY"))
             assert set(safe) == {"mode", "completed", "ms", "retries", "findings"}
             assert "CANARY" not in json.dumps(safe)
+
+
+def test_published_results():
+    from evaluations.run import aggregate, passed, source
+
+    report = json.loads((ROOT / "results.json").read_text())
+    assert report["freeze"] == freeze()
+    assert passed(report) and not report["failures"]
+    assert len(report["runs"]) == len(CASES) * len(TRIALS)
+    assert {(r["case"], r["mode"]) for r in report["runs"]} == {
+        (c["id"], mode) for c in CASES for mode in TRIALS
+    }
+    for k, v in aggregate(report["cases"], report["runs"]).items():
+        assert report[k] == v
+    expected = {c["id"]: source(c) for c in CASES}
+    assert {c["case"]: c["sha"] for c in report["cases"]} == {
+        name: snap["sha"] for name, (snap, _) in expected.items()
+    }
+    for row in report["runs"]:
+        _, files = expected[row["case"]]
+        assert row["state"] == "completed"
+        for hit in row["predictions"]:
+            assert hit["resolved"]
+            assert 1 <= hit["start"] <= hit["end"] <= len(files[hit["path"]].splitlines())

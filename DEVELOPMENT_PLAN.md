@@ -1,6 +1,12 @@
 # RepoLens AI | Development plan
 
-**Phase 10 is implemented. Live GitHub App publication is unverified. Release evaluation and deployment checks remain pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 11 offline evaluation is complete. Live GitHub App publication is unverified. Phase 12 release checks remain pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 11 checks
+
+- [x] [Publish the frozen comparison](evaluations/RESULTS.md) with separate scripted variants, real scanners and local retrieval. Record per-case ranks, prompts as hashes, citation checks, retries and timing.
+- [x] Check parity between web and MCP default static results. Exercise duplicate matching and trusted regression examples. Review the privacy limits of optional tracing.
+- [x] Retain static defaults. Keep human judgments, unseen-project generalization, live model quality and hosted trace delivery explicitly unmeasured.
 
 ## Phase 10 checks
 
@@ -90,7 +96,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 8 · MCP (implemented) | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
 | 9 · Web (implemented) | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
 | 10 · Advanced integrations (implemented) | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
-| 11 · Evaluation | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
+| 11 · Evaluation (offline complete) | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
 | 12 · Release | Harden images, verify restoration, load-test worker limits, check licensing, choose open-source license with owner, document deployment and rollback | Fresh-machine installation, recovery drill, CI and live demonstration pass |
 
 Phase 10 is outside the MVP. Run Phase 11 evaluation and the essential Phase 12 release checks immediately after Phase 9 for the first release. Repeat them after advanced integrations.
@@ -106,4 +112,4 @@ Freeze SHA, policy, tool and model versions, prompt digest, budget and reference
 - Measure citation resolution and human-judged claim support separately. Record correct fixes / assessed fixes using trusted regression fixtures, and list unassessed fixes.
 - Report retrieval hit@5, median and p95 elapsed time, token totals, retry counts and actual cost per completed analysis. Include failed runs separately.
 
-No benchmarks have been run. Release decisions must cite measured results and outstanding risks.
+The [offline benchmark](evaluations/RESULTS.md) records measured results and outstanding risks. Repeat it after changes to scanners, retrieval or scoring.

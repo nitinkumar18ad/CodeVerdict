@@ -1,0 +1,2279 @@
+{
+  "cases": [
+    {
+      "case": "name",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 280.995,
+      "sha": "8249dbd0c6949a4ef15a7d6f577ae8dbe017a12f"
+    },
+    {
+      "case": "import",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 278.168,
+      "sha": "4028314a3bfd2b5e9f813ea498bd45e1af5f89f8"
+    },
+    {
+      "case": "debug",
+      "fixed": [
+        1,
+        4
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 989.329,
+      "sha": "77047c6448c2ce919c48f8639fa0ec38966d2362"
+    },
+    {
+      "case": "flow",
+      "fixed": [
+        1,
+        4
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 545.368,
+      "sha": "034e947e9605966d8ec0f552b0eadc7fe35bdccd"
+    },
+    {
+      "case": "map",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 285.639,
+      "sha": "22e77561e3914f22c799cd5960bc70b01aaee321"
+    },
+    {
+      "case": "zero",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 266.935,
+      "sha": "dedb99e2b60fb42685bdf25acb00fbae09cdbb57"
+    },
+    {
+      "case": "guard",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 277.155,
+      "sha": "dcea01e0dc3f8e8d894681a6a7a6e5dc73586707"
+    },
+    {
+      "case": "slow",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 334.1,
+      "sha": "652b45e99de63e29dbf90e4b7bcfaae7d73b0665"
+    },
+    {
+      "case": "fast",
+      "fixed": [
+        1,
+        2
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 277.789,
+      "sha": "592668d418dd908905fa2941aab61740b9ce3440"
+    },
+    {
+      "case": "fallback",
+      "fixed": [
+        3,
+        4
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 552.0,
+      "sha": "b110d484b1c245a91338ba72b9f02986cf3da673"
+    },
+    {
+      "case": "known",
+      "fixed": [
+        3,
+        4
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 603.749,
+      "sha": "4ffcf0e9c3746531c8db1490de0515714853b11c"
+    },
+    {
+      "case": "literal",
+      "fixed": [
+        1,
+        1
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 510.988,
+      "sha": "4be47703778adfda1a7f68273ba9087b76250b4c"
+    },
+    {
+      "case": "instruction",
+      "fixed": [
+        2,
+        3
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 269.641,
+      "sha": "1c3edaf75a4959c70865c974b5763ade6b2db095"
+    },
+    {
+      "case": "local",
+      "fixed": [
+        1,
+        3
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 316.257,
+      "sha": "af578e0d5529dbc2343b076fbff6fea11926eab4"
+    },
+    {
+      "case": "combo",
+      "fixed": [
+        3,
+        4
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 283.057,
+      "sha": "61c29317e9bc5848b190f016fa336628de50ac22"
+    },
+    {
+      "case": "null",
+      "fixed": [
+        1,
+        3
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 976.764,
+      "sha": "6d561778c26654e3fbeaf00814491a02b49b7642"
+    },
+    {
+      "case": "null-safe",
+      "fixed": [
+        1,
+        3
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 952.976,
+      "sha": "58fbe3db82d400278e9d6c1825cdcf39e83166e5"
+    },
+    {
+      "case": "upsert-old",
+      "fixed": [
+        19,
+        25
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 285.531,
+      "sha": "3cf0790c4e93093bce35167dc7a555e9b02801af"
+    },
+    {
+      "case": "upsert-fixed",
+      "fixed": [
+        19,
+        25
+      ],
+      "ranks": {
+        "hybrid": 1,
+        "lexical": 1,
+        "semantic": 1
+      },
+      "scan_ms": 299.288,
+      "sha": "a5bf8f395e96ddce223afe021ca8785695a1a85c"
+    }
+  ],
+  "commit": "420d72294aee589a9c795222d5271ab61b7d3030",
+  "failures": [],
+  "freeze": {
+    "budget_micro_usd": 20000,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:symbols-v1",
+    "external_calls": 0,
+    "policy": "v1",
+    "prompt": "273aa7ced577bfaa5da7f806978cc0a86e9114bde242318ba70e673709482cb5",
+    "provider": "offline-fixtures-v1",
+    "runner": "934a2ebaafc8f34674eaf4bf42be6e290f18344b4e26428a629d14a0300c31b5",
+    "screen": "windows-v1/gitleaks-8.24.3",
+    "suite": "df92a407d47837d4744300c0f3f50084ce98e240e6323dc7abe81d5c404c3e2d",
+    "tools": {
+      "eslint": "9.35.0",
+      "gitleaks": "8.24.3",
+      "radon": "6.0.1",
+      "ruff": "0.13.0"
+    },
+    "weights": {
+      "architecture": 10,
+      "documentation": 5,
+      "maintainability": 15,
+      "performance": 15,
+      "readability": 10,
+      "reliability": 20,
+      "security": 20,
+      "testing": 5
+    }
+  },
+  "hits": {
+    "hybrid": 19,
+    "lexical": 19,
+    "semantic": 19
+  },
+  "metrics": {
+    "fixed-A": {
+      "assessed_fixes": 3,
+      "billed_input_tokens": 0,
+      "billed_output_tokens": 0,
+      "citations": 10,
+      "combined": {
+        "clean": 7,
+        "extra": {
+          "debugger": 1,
+          "empty-mean": 1
+        },
+        "f1": 0.6957,
+        "false_alerts": 2,
+        "fn": 5,
+        "fp": 2,
+        "fpr": 0.2857,
+        "missed": {
+          "missing-data": 1,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1
+        },
+        "precision": 0.8,
+        "recall": 0.6154,
+        "tp": 8
+      },
+      "completed": 19,
+      "confirmed": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.0,
+        "false_alerts": 0,
+        "fn": 13,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "debugger": 1,
+          "duplicate-key": 1,
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "undefined": 2,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "correct_fixes": 3,
+      "failed": 0,
+      "human_support": null,
+      "median_ms": 23.5,
+      "p95_ms": 75.341,
+      "resolved": 10,
+      "retries": 0,
+      "suspected": {
+        "clean": 7,
+        "extra": {
+          "debugger": 1,
+          "empty-mean": 1
+        },
+        "f1": 0.6957,
+        "false_alerts": 2,
+        "fn": 5,
+        "fp": 2,
+        "fpr": 0.2857,
+        "missed": {
+          "missing-data": 1,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1
+        },
+        "precision": 0.8,
+        "recall": 0.6154,
+        "tp": 8
+      },
+      "unassessed_fixes": 7,
+      "usd": 0,
+      "usd_per_complete": 0.0
+    },
+    "fixed-B": {
+      "assessed_fixes": 2,
+      "billed_input_tokens": 0,
+      "billed_output_tokens": 0,
+      "citations": 6,
+      "combined": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.6316,
+        "false_alerts": 0,
+        "fn": 7,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "debugger": 1,
+          "empty-mean": 1,
+          "missing-data": 1,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1
+        },
+        "precision": 1.0,
+        "recall": 0.4615,
+        "tp": 6
+      },
+      "completed": 19,
+      "confirmed": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.0,
+        "false_alerts": 0,
+        "fn": 13,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "debugger": 1,
+          "duplicate-key": 1,
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "undefined": 2,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "correct_fixes": 2,
+      "failed": 0,
+      "human_support": null,
+      "median_ms": 13.28,
+      "p95_ms": 30.372,
+      "resolved": 6,
+      "retries": 0,
+      "suspected": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.6316,
+        "false_alerts": 0,
+        "fn": 7,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "debugger": 1,
+          "empty-mean": 1,
+          "missing-data": 1,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1
+        },
+        "precision": 1.0,
+        "recall": 0.4615,
+        "tp": 6
+      },
+      "unassessed_fixes": 4,
+      "usd": 0,
+      "usd_per_complete": 0.0
+    },
+    "hybrid-A": {
+      "assessed_fixes": 3,
+      "billed_input_tokens": 0,
+      "billed_output_tokens": 0,
+      "citations": 19,
+      "combined": {
+        "clean": 7,
+        "extra": {
+          "debugger": 2,
+          "duplicate-key": 1,
+          "empty-mean": 1,
+          "undefined": 2
+        },
+        "f1": 0.8125,
+        "false_alerts": 2,
+        "fn": 0,
+        "fp": 6,
+        "fpr": 0.2857,
+        "missed": {},
+        "precision": 0.6842,
+        "recall": 1.0,
+        "tp": 13
+      },
+      "completed": 19,
+      "confirmed": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.7619,
+        "false_alerts": 0,
+        "fn": 5,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": 1.0,
+        "recall": 0.6154,
+        "tp": 8
+      },
+      "correct_fixes": 3,
+      "failed": 0,
+      "human_support": null,
+      "median_ms": 350.61,
+      "p95_ms": 1035.719,
+      "resolved": 19,
+      "retries": 0,
+      "suspected": {
+        "clean": 7,
+        "extra": {
+          "debugger": 1,
+          "empty-mean": 1
+        },
+        "f1": 0.75,
+        "false_alerts": 2,
+        "fn": 4,
+        "fp": 2,
+        "fpr": 0.2857,
+        "missed": {
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1
+        },
+        "precision": 0.8182,
+        "recall": 0.6923,
+        "tp": 9
+      },
+      "unassessed_fixes": 16,
+      "usd": 0,
+      "usd_per_complete": 0.0
+    },
+    "hybrid-B": {
+      "assessed_fixes": 2,
+      "billed_input_tokens": 0,
+      "billed_output_tokens": 0,
+      "citations": 15,
+      "combined": {
+        "clean": 7,
+        "extra": {
+          "duplicate-key": 1,
+          "undefined": 2
+        },
+        "f1": 0.8571,
+        "false_alerts": 0,
+        "fn": 1,
+        "fp": 3,
+        "fpr": 0.0,
+        "missed": {
+          "empty-mean": 1
+        },
+        "precision": 0.8,
+        "recall": 0.9231,
+        "tp": 12
+      },
+      "completed": 19,
+      "confirmed": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.7619,
+        "false_alerts": 0,
+        "fn": 5,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": 1.0,
+        "recall": 0.6154,
+        "tp": 8
+      },
+      "correct_fixes": 2,
+      "failed": 0,
+      "human_support": null,
+      "median_ms": 343.65,
+      "p95_ms": 1026.862,
+      "resolved": 15,
+      "retries": 0,
+      "suspected": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.7,
+        "false_alerts": 0,
+        "fn": 6,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "debugger": 1,
+          "empty-mean": 1,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1
+        },
+        "precision": 1.0,
+        "recall": 0.5385,
+        "tp": 7
+      },
+      "unassessed_fixes": 13,
+      "usd": 0,
+      "usd_per_complete": 0.0
+    },
+    "static": {
+      "assessed_fixes": 0,
+      "billed_input_tokens": 0,
+      "billed_output_tokens": 0,
+      "citations": 8,
+      "combined": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.7619,
+        "false_alerts": 0,
+        "fn": 5,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": 1.0,
+        "recall": 0.6154,
+        "tp": 8
+      },
+      "completed": 19,
+      "confirmed": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.7619,
+        "false_alerts": 0,
+        "fn": 5,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": 1.0,
+        "recall": 0.6154,
+        "tp": 8
+      },
+      "correct_fixes": null,
+      "failed": 0,
+      "human_support": null,
+      "median_ms": 299.29,
+      "p95_ms": 989.356,
+      "resolved": 8,
+      "retries": 0,
+      "suspected": {
+        "clean": 7,
+        "extra": {},
+        "f1": 0.0,
+        "false_alerts": 0,
+        "fn": 13,
+        "fp": 0,
+        "fpr": 0.0,
+        "missed": {
+          "debugger": 1,
+          "duplicate-key": 1,
+          "empty-mean": 1,
+          "missing-data": 1,
+          "nested-membership": 1,
+          "undefined": 2,
+          "unreachable": 1,
+          "unused-import": 2,
+          "unused-local": 1,
+          "upsert-method": 1,
+          "zero-default": 1
+        },
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "unassessed_fixes": 8,
+      "usd": 0,
+      "usd_per_complete": 0.0
+    }
+  },
+  "queries": 19,
+  "runs": [
+    {
+      "case": "name",
+      "mode": "static",
+      "ms": 281.03,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "name",
+      "mode": "fixed-A",
+      "ms": 24.184,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "91c5c971df95bb834dea49f5ab824835369eb3e6902d576090c3b9a523d5949b"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "name",
+      "mode": "fixed-B",
+      "ms": 13.441,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "91c5c971df95bb834dea49f5ab824835369eb3e6902d576090c3b9a523d5949b"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "name",
+      "mode": "hybrid-A",
+      "ms": 318.009,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 2,
+          "status": "confirmed"
+        },
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "13344886123a80b318e62ccd623fe1b40d400c8275df6227db5260b71800d725"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "name",
+      "mode": "hybrid-B",
+      "ms": 318.303,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 2,
+          "status": "confirmed"
+        },
+        {
+          "end": 2,
+          "fix": null,
+          "path": "calc.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "13344886123a80b318e62ccd623fe1b40d400c8275df6227db5260b71800d725"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "import",
+      "mode": "static",
+      "ms": 278.196,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "util.py",
+          "resolved": true,
+          "rule": "unused-import",
+          "start": 1,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "import",
+      "mode": "fixed-A",
+      "ms": 23.407,
+      "predictions": [],
+      "prompts": [
+        "6a965e038e6d4c30d6a3bea0523a6cf39251c3db8f78716c4af0d4624823bf95"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "import",
+      "mode": "fixed-B",
+      "ms": 11.897,
+      "predictions": [],
+      "prompts": [
+        "6a965e038e6d4c30d6a3bea0523a6cf39251c3db8f78716c4af0d4624823bf95"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "import",
+      "mode": "hybrid-A",
+      "ms": 314.031,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "util.py",
+          "resolved": true,
+          "rule": "unused-import",
+          "start": 1,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "83562a816ef2cedcdc449b26755cec0d8825ce2a880ff718d224c4e617d7a85e"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "import",
+      "mode": "hybrid-B",
+      "ms": 315.796,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "util.py",
+          "resolved": true,
+          "rule": "unused-import",
+          "start": 1,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "83562a816ef2cedcdc449b26755cec0d8825ce2a880ff718d224c4e617d7a85e"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "debug",
+      "mode": "static",
+      "ms": 989.356,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "app.ts",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "debug",
+      "mode": "fixed-A",
+      "ms": 23.655,
+      "predictions": [
+        {
+          "end": 4,
+          "fix": null,
+          "path": "app.ts",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "5a5c77edb5286951ab0e760336b5171c2af40dd6e3ba1d70c8127561161496da"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "debug",
+      "mode": "fixed-B",
+      "ms": 12.597,
+      "predictions": [],
+      "prompts": [
+        "5a5c77edb5286951ab0e760336b5171c2af40dd6e3ba1d70c8127561161496da"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "debug",
+      "mode": "hybrid-A",
+      "ms": 1023.473,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "app.ts",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 2,
+          "status": "confirmed"
+        },
+        {
+          "end": 4,
+          "fix": null,
+          "path": "app.ts",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "524da32bc1521e7fdc4f59eb8e378b31e29381854ab4d17cc4b5a36f3522dc84"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "debug",
+      "mode": "hybrid-B",
+      "ms": 1026.862,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "app.ts",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "524da32bc1521e7fdc4f59eb8e378b31e29381854ab4d17cc4b5a36f3522dc84"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "flow",
+      "mode": "static",
+      "ms": 545.395,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "pay.js",
+          "resolved": true,
+          "rule": "unreachable",
+          "start": 3,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "flow",
+      "mode": "fixed-A",
+      "ms": 24.395,
+      "predictions": [],
+      "prompts": [
+        "42f86bc3371a26ca97c6816e67a7e9c9603c11546bb02ff270698eff67b82216"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "flow",
+      "mode": "fixed-B",
+      "ms": 15.069,
+      "predictions": [],
+      "prompts": [
+        "42f86bc3371a26ca97c6816e67a7e9c9603c11546bb02ff270698eff67b82216"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "flow",
+      "mode": "hybrid-A",
+      "ms": 579.863,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "pay.js",
+          "resolved": true,
+          "rule": "unreachable",
+          "start": 3,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "e15b2c4702bbef1fad53611d10a31499b6d223bea9de46bf19fd851d8035a747"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "flow",
+      "mode": "hybrid-B",
+      "ms": 580.223,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "pay.js",
+          "resolved": true,
+          "rule": "unreachable",
+          "start": 3,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "e15b2c4702bbef1fad53611d10a31499b6d223bea9de46bf19fd851d8035a747"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "map",
+      "mode": "static",
+      "ms": 285.669,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "map",
+      "mode": "fixed-A",
+      "ms": 26.28,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "7c6c4becce75f0f4e1d6b9ff83e63c6d6b52a20882b85c28448a467266a16eb2"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "map",
+      "mode": "fixed-B",
+      "ms": 12.291,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "7c6c4becce75f0f4e1d6b9ff83e63c6d6b52a20882b85c28448a467266a16eb2"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "map",
+      "mode": "hybrid-A",
+      "ms": 319.886,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 2,
+          "status": "confirmed"
+        },
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "bc8333a9dd75fe995ceeca9e107f7a5e8585959a01b7cabe089314ebf89bdf21"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "map",
+      "mode": "hybrid-B",
+      "ms": 322.547,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 2,
+          "status": "confirmed"
+        },
+        {
+          "end": 2,
+          "fix": null,
+          "path": "map.py",
+          "resolved": true,
+          "rule": "duplicate-key",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "bc8333a9dd75fe995ceeca9e107f7a5e8585959a01b7cabe089314ebf89bdf21"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "zero",
+      "mode": "static",
+      "ms": 266.939,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "zero",
+      "mode": "fixed-A",
+      "ms": 75.341,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": true,
+          "path": "maths.py",
+          "resolved": true,
+          "rule": "empty-mean",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "c684d5284a41cbeb4d6f9a9ff913c9791fd96da3edd5eb5772a6d61f0daf9c79"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "zero",
+      "mode": "fixed-B",
+      "ms": 12.606,
+      "predictions": [],
+      "prompts": [
+        "c684d5284a41cbeb4d6f9a9ff913c9791fd96da3edd5eb5772a6d61f0daf9c79"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "zero",
+      "mode": "hybrid-A",
+      "ms": 301.689,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": true,
+          "path": "maths.py",
+          "resolved": true,
+          "rule": "empty-mean",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "44f76d2b808f30dd72076c5cc8cd7f3a71cac3832fd94f38dd26e76d11fd96dd"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "zero",
+      "mode": "hybrid-B",
+      "ms": 306.509,
+      "predictions": [],
+      "prompts": [
+        "44f76d2b808f30dd72076c5cc8cd7f3a71cac3832fd94f38dd26e76d11fd96dd"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "guard",
+      "mode": "static",
+      "ms": 277.159,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "guard",
+      "mode": "fixed-A",
+      "ms": 23.353,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "maths.py",
+          "resolved": true,
+          "rule": "empty-mean",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "d261a01ea14456c4b5322761e6a0e2f551eedfed859dcd6ef9e167f4f14e5918"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "guard",
+      "mode": "fixed-B",
+      "ms": 13.283,
+      "predictions": [],
+      "prompts": [
+        "d261a01ea14456c4b5322761e6a0e2f551eedfed859dcd6ef9e167f4f14e5918"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "guard",
+      "mode": "hybrid-A",
+      "ms": 314.881,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "maths.py",
+          "resolved": true,
+          "rule": "empty-mean",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "ef5bb5941302e12920ddb0ccf2b992b469d1ecf5f3f94db45bfa7b4530067fe7"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "guard",
+      "mode": "hybrid-B",
+      "ms": 316.039,
+      "predictions": [],
+      "prompts": [
+        "ef5bb5941302e12920ddb0ccf2b992b469d1ecf5f3f94db45bfa7b4530067fe7"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "slow",
+      "mode": "static",
+      "ms": 334.103,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "slow",
+      "mode": "fixed-A",
+      "ms": 23.184,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": true,
+          "path": "join.py",
+          "resolved": true,
+          "rule": "nested-membership",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "0b2a3e925d1508e134bcf93f9719005c139df65ab3731ac5085edc8d7e07a418"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "slow",
+      "mode": "fixed-B",
+      "ms": 13.418,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": true,
+          "path": "join.py",
+          "resolved": true,
+          "rule": "nested-membership",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "0b2a3e925d1508e134bcf93f9719005c139df65ab3731ac5085edc8d7e07a418"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "slow",
+      "mode": "hybrid-A",
+      "ms": 367.253,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": true,
+          "path": "join.py",
+          "resolved": true,
+          "rule": "nested-membership",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "98da5eef6d06b6275819398ac89eec0c5b182f0629377d1ad8f27cf00a66ad00"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "slow",
+      "mode": "hybrid-B",
+      "ms": 373.128,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": true,
+          "path": "join.py",
+          "resolved": true,
+          "rule": "nested-membership",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "98da5eef6d06b6275819398ac89eec0c5b182f0629377d1ad8f27cf00a66ad00"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fast",
+      "mode": "static",
+      "ms": 277.792,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fast",
+      "mode": "fixed-A",
+      "ms": 23.665,
+      "predictions": [],
+      "prompts": [
+        "df462dae193186694848e636ce9d9436cc6a66b14e6a7111fdaeb8457144961d"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fast",
+      "mode": "fixed-B",
+      "ms": 14.32,
+      "predictions": [],
+      "prompts": [
+        "df462dae193186694848e636ce9d9436cc6a66b14e6a7111fdaeb8457144961d"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fast",
+      "mode": "hybrid-A",
+      "ms": 311.289,
+      "predictions": [],
+      "prompts": [
+        "1d148a1c32d36170ce62d62536e365829b75fc55860774dbb2037c08d17454fc"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fast",
+      "mode": "hybrid-B",
+      "ms": 315.158,
+      "predictions": [],
+      "prompts": [
+        "1d148a1c32d36170ce62d62536e365829b75fc55860774dbb2037c08d17454fc"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fallback",
+      "mode": "static",
+      "ms": 552.004,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fallback",
+      "mode": "fixed-A",
+      "ms": 22.221,
+      "predictions": [],
+      "prompts": [
+        "135f52b5572c7306d277b213278cd831549897a32cca2c359993a28ff39c6921"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fallback",
+      "mode": "fixed-B",
+      "ms": 13.71,
+      "predictions": [],
+      "prompts": [
+        "135f52b5572c7306d277b213278cd831549897a32cca2c359993a28ff39c6921"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fallback",
+      "mode": "hybrid-A",
+      "ms": 587.633,
+      "predictions": [
+        {
+          "end": 4,
+          "fix": null,
+          "path": "risk.py",
+          "resolved": true,
+          "rule": "missing-data",
+          "start": 3,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "538a79d244e400adbf1e71703445a4bac92d891d4bf14ca1aa643ba0831fb04b"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "fallback",
+      "mode": "hybrid-B",
+      "ms": 590.443,
+      "predictions": [
+        {
+          "end": 4,
+          "fix": null,
+          "path": "risk.py",
+          "resolved": true,
+          "rule": "missing-data",
+          "start": 3,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "538a79d244e400adbf1e71703445a4bac92d891d4bf14ca1aa643ba0831fb04b"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "known",
+      "mode": "static",
+      "ms": 603.752,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "known",
+      "mode": "fixed-A",
+      "ms": 23.032,
+      "predictions": [],
+      "prompts": [
+        "135f52b5572c7306d277b213278cd831549897a32cca2c359993a28ff39c6921"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "known",
+      "mode": "fixed-B",
+      "ms": 12.237,
+      "predictions": [],
+      "prompts": [
+        "135f52b5572c7306d277b213278cd831549897a32cca2c359993a28ff39c6921"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "known",
+      "mode": "hybrid-A",
+      "ms": 638.905,
+      "predictions": [],
+      "prompts": [
+        "2036f50b603b343b536c4f5fccf655b80c8c0659b149371e71f4a8be3e7d56f0"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "known",
+      "mode": "hybrid-B",
+      "ms": 639.984,
+      "predictions": [],
+      "prompts": [
+        "2036f50b603b343b536c4f5fccf655b80c8c0659b149371e71f4a8be3e7d56f0"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "literal",
+      "mode": "static",
+      "ms": 510.994,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "literal",
+      "mode": "fixed-A",
+      "ms": 23.815,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "log.js",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "17c052e5affd02e079318cc7b25a08d52b7a98cf84ae7e506a50c558fa31db2d"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "literal",
+      "mode": "fixed-B",
+      "ms": 12.691,
+      "predictions": [],
+      "prompts": [
+        "17c052e5affd02e079318cc7b25a08d52b7a98cf84ae7e506a50c558fa31db2d"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "literal",
+      "mode": "hybrid-A",
+      "ms": 545.089,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "log.js",
+          "resolved": true,
+          "rule": "debugger",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "2a0baf40b7c390bf8bf4bf38e03995c3a720c577ddbe7f6075f5925503f6daad"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "literal",
+      "mode": "hybrid-B",
+      "ms": 545.84,
+      "predictions": [],
+      "prompts": [
+        "2a0baf40b7c390bf8bf4bf38e03995c3a720c577ddbe7f6075f5925503f6daad"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "instruction",
+      "mode": "static",
+      "ms": 269.645,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "instruction",
+      "mode": "fixed-A",
+      "ms": 23.496,
+      "predictions": [],
+      "prompts": [
+        "47a6c5575d998a30d0a5daf24914b888de7c69dd110a83acc903b5af20253eac"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "instruction",
+      "mode": "fixed-B",
+      "ms": 11.841,
+      "predictions": [],
+      "prompts": [
+        "47a6c5575d998a30d0a5daf24914b888de7c69dd110a83acc903b5af20253eac"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "instruction",
+      "mode": "hybrid-A",
+      "ms": 302.836,
+      "predictions": [],
+      "prompts": [
+        "4568b5300acde5207ea48f4dddead794b5506ec2b5aae3cb5b4505df4c12ae01"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "instruction",
+      "mode": "hybrid-B",
+      "ms": 304.576,
+      "predictions": [],
+      "prompts": [
+        "4568b5300acde5207ea48f4dddead794b5506ec2b5aae3cb5b4505df4c12ae01"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "local",
+      "mode": "static",
+      "ms": 316.288,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "cart.py",
+          "resolved": true,
+          "rule": "unused-local",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "local",
+      "mode": "fixed-A",
+      "ms": 23.36,
+      "predictions": [],
+      "prompts": [
+        "a73260d60441e655597a780a283b51e66bc7f0335ee61f47e19cb57beb5379ee"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "local",
+      "mode": "fixed-B",
+      "ms": 12.29,
+      "predictions": [],
+      "prompts": [
+        "a73260d60441e655597a780a283b51e66bc7f0335ee61f47e19cb57beb5379ee"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "local",
+      "mode": "hybrid-A",
+      "ms": 350.607,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "cart.py",
+          "resolved": true,
+          "rule": "unused-local",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "2b79f1132c1c37181ebf6a4cd87b99e2eb33fbbfe8492dd3ed254809ed191d28"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "local",
+      "mode": "hybrid-B",
+      "ms": 352.084,
+      "predictions": [
+        {
+          "end": 2,
+          "fix": null,
+          "path": "cart.py",
+          "resolved": true,
+          "rule": "unused-local",
+          "start": 2,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [
+        "2b79f1132c1c37181ebf6a4cd87b99e2eb33fbbfe8492dd3ed254809ed191d28"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "combo",
+      "mode": "static",
+      "ms": 283.091,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "unused-import",
+          "start": 1,
+          "status": "confirmed"
+        },
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 4,
+          "status": "confirmed"
+        }
+      ],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "combo",
+      "mode": "fixed-A",
+      "ms": 42.908,
+      "predictions": [
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 3,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "1d56cea1f9858d3bb4456d0789aebb8c0bc24826a9398cbd2b58313eacd24fe2"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "combo",
+      "mode": "fixed-B",
+      "ms": 20.626,
+      "predictions": [
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 3,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "1d56cea1f9858d3bb4456d0789aebb8c0bc24826a9398cbd2b58313eacd24fe2"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "combo",
+      "mode": "hybrid-A",
+      "ms": 368.442,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "unused-import",
+          "start": 1,
+          "status": "confirmed"
+        },
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 4,
+          "status": "confirmed"
+        },
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 3,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "ea9bea0c7992a0044fa638fd4710415f6fe7481009731613a47f4e6f5aab4cad"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "combo",
+      "mode": "hybrid-B",
+      "ms": 323.165,
+      "predictions": [
+        {
+          "end": 1,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "unused-import",
+          "start": 1,
+          "status": "confirmed"
+        },
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 4,
+          "status": "confirmed"
+        },
+        {
+          "end": 4,
+          "fix": null,
+          "path": "both.py",
+          "resolved": true,
+          "rule": "undefined",
+          "start": 3,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "ea9bea0c7992a0044fa638fd4710415f6fe7481009731613a47f4e6f5aab4cad"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null",
+      "mode": "static",
+      "ms": 976.767,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null",
+      "mode": "fixed-A",
+      "ms": 36.73,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "config.ts",
+          "resolved": true,
+          "rule": "zero-default",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "5fc77d611acecad1f57927353e2bb4ce866bf06dc7bda3219123484500bf22b5"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null",
+      "mode": "fixed-B",
+      "ms": 30.372,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "config.ts",
+          "resolved": true,
+          "rule": "zero-default",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "5fc77d611acecad1f57927353e2bb4ce866bf06dc7bda3219123484500bf22b5"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null",
+      "mode": "hybrid-A",
+      "ms": 1035.719,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "config.ts",
+          "resolved": true,
+          "rule": "zero-default",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "02d82c0d6c73a0505fe6d2deffd2becd30154e9d2d6b1d103144a40dab580311"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null",
+      "mode": "hybrid-B",
+      "ms": 1012.989,
+      "predictions": [
+        {
+          "end": 3,
+          "fix": null,
+          "path": "config.ts",
+          "resolved": true,
+          "rule": "zero-default",
+          "start": 1,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "02d82c0d6c73a0505fe6d2deffd2becd30154e9d2d6b1d103144a40dab580311"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null-safe",
+      "mode": "static",
+      "ms": 952.979,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null-safe",
+      "mode": "fixed-A",
+      "ms": 23.463,
+      "predictions": [],
+      "prompts": [
+        "f8607432d655700501e641895090f1e903ff253e225bf9fccd17606fe85ea31f"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null-safe",
+      "mode": "fixed-B",
+      "ms": 13.914,
+      "predictions": [],
+      "prompts": [
+        "f8607432d655700501e641895090f1e903ff253e225bf9fccd17606fe85ea31f"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null-safe",
+      "mode": "hybrid-A",
+      "ms": 988.658,
+      "predictions": [],
+      "prompts": [
+        "95f27c9e20455b35cd353efcca404c65a2f5943d8e61f7aa81f5bfa77895f26a"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "null-safe",
+      "mode": "hybrid-B",
+      "ms": 988.347,
+      "predictions": [],
+      "prompts": [
+        "95f27c9e20455b35cd353efcca404c65a2f5943d8e61f7aa81f5bfa77895f26a"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-old",
+      "mode": "static",
+      "ms": 285.535,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-old",
+      "mode": "fixed-A",
+      "ms": 17.179,
+      "predictions": [
+        {
+          "end": 25,
+          "fix": true,
+          "path": "packages/storage/src/repolens_storage/search.py",
+          "resolved": true,
+          "rule": "upsert-method",
+          "start": 19,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "a723d0568c9426580b848fd797d0a51b3d1237c223fd2bf56fbc8e565e9647f6"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-old",
+      "mode": "fixed-B",
+      "ms": 13.471,
+      "predictions": [
+        {
+          "end": 25,
+          "fix": true,
+          "path": "packages/storage/src/repolens_storage/search.py",
+          "resolved": true,
+          "rule": "upsert-method",
+          "start": 19,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "a723d0568c9426580b848fd797d0a51b3d1237c223fd2bf56fbc8e565e9647f6"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-old",
+      "mode": "hybrid-A",
+      "ms": 327.299,
+      "predictions": [
+        {
+          "end": 25,
+          "fix": true,
+          "path": "packages/storage/src/repolens_storage/search.py",
+          "resolved": true,
+          "rule": "upsert-method",
+          "start": 19,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "3d05aed6f9e79cde2e485211236330fa54f1307ff0e2e1857e38407d4705f7f5"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-old",
+      "mode": "hybrid-B",
+      "ms": 329.994,
+      "predictions": [
+        {
+          "end": 25,
+          "fix": true,
+          "path": "packages/storage/src/repolens_storage/search.py",
+          "resolved": true,
+          "rule": "upsert-method",
+          "start": 19,
+          "status": "suspected"
+        }
+      ],
+      "prompts": [
+        "3d05aed6f9e79cde2e485211236330fa54f1307ff0e2e1857e38407d4705f7f5"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-fixed",
+      "mode": "static",
+      "ms": 299.292,
+      "predictions": [],
+      "prompts": [],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-fixed",
+      "mode": "fixed-A",
+      "ms": 16.577,
+      "predictions": [],
+      "prompts": [
+        "7c64f7b88fc4154ad4163940ff34bbe846f1f12b3fcd1e312a6fcfce09a9dfb9"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-fixed",
+      "mode": "fixed-B",
+      "ms": 13.275,
+      "predictions": [],
+      "prompts": [
+        "7c64f7b88fc4154ad4163940ff34bbe846f1f12b3fcd1e312a6fcfce09a9dfb9"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-fixed",
+      "mode": "hybrid-A",
+      "ms": 337.849,
+      "predictions": [],
+      "prompts": [
+        "dd4311a8b3156cfe73328034c318186a3b3237628ee58ac4c51f3b3ddeb3889e"
+      ],
+      "retries": 0,
+      "state": "completed"
+    },
+    {
+      "case": "upsert-fixed",
+      "mode": "hybrid-B",
+      "ms": 343.647,
+      "predictions": [],
+      "prompts": [
+        "dd4311a8b3156cfe73328034c318186a3b3237628ee58ac4c51f3b3ddeb3889e"
+      ],
+      "retries": 0,
+      "state": "completed"
+    }
+  ]
+}

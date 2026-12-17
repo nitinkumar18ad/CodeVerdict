@@ -2,6 +2,10 @@
 
 RepoLens provides local command-line review and a [standalone MCP server](mcp-server/README.md) with 11 read-only tools. The Next.js dashboard uses FastAPI and a PostgreSQL worker to review public GitHub repositories.
 
+## Phase 11 evaluation
+
+[Read the comparison](evaluations/RESULTS.md), [inspect the raw counts](evaluations/results.json) or [reproduce the run](evaluations/README.md). Static review matched 8 of 13 labels in the 19-case suite. Both scripted hybrid variants increased recall and produced duplicate findings. Static remains the default. Gemini was offline.
+
 ## Phase 10 integrations
 
 Apply `alembic upgrade head` from the root after updating the Python environment. Restart the API and worker together. Older jobs retain their original weights.
