@@ -15,8 +15,14 @@ SHA = "a" * 40
 SOURCE = b"import os\n"
 
 
-def fixture_db():
-    db = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+def fixture_db(path=None):
+    db = (
+        create_engine("sqlite:///" + path)
+        if path
+        else create_engine(
+            "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
+        )
+    )
 
     @event.listens_for(db, "connect")
     def foreign(conn, _):

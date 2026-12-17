@@ -1,10 +1,13 @@
 """Test-only loopback API. Imported only by the browser suite."""
 
 import os
+import tempfile
 import threading
 import time
+from urllib.parse import urlsplit
 
 import uvicorn
+from fastapi.responses import RedirectResponse
 from test_web import SHA, auth, fixture_db, load, main, scanner, web, worker
 
 
@@ -14,9 +17,27 @@ def process():
             time.sleep(0.15)
 
 
+@main.app.middleware("http")
+async def local_provider(request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/api/v1/auth/github" and response.status_code == 302:
+        target = urlsplit(response.headers["location"])
+        assert target.hostname == "github.com" and target.path == "/login/oauth/authorize"
+        response.headers["location"] = "/api/v1/test-provider?" + target.query
+    return response
+
+
+@main.app.get("/api/v1/test-provider")
+def authorize(state: str, redirect_uri: str, code_challenge_method: str, code_challenge: str):
+    assert redirect_uri == "http://127.0.0.1:3000/api/v1/auth/github/callback"
+    assert code_challenge_method == "S256" and code_challenge
+    return RedirectResponse(redirect_uri + "?code=42&state=" + state, status_code=302)
+
+
 if __name__ == "__main__":
     os.environ.update(GITHUB_CLIENT_ID="test", GITHUB_CLIENT_SECRET="test")
-    auth.engine = web.engine = worker.engine = fixture_db()
+    temp = tempfile.TemporaryDirectory()
+    auth.engine = web.engine = worker.engine = fixture_db(temp.name + "/browser.db")
     auth.identity = lambda code, verifier: (int(code), "test-user")
     web.resolve = lambda url, ref: (123, "owner/demo", "main", SHA)
     threading.Thread(target=process, daemon=True).start()

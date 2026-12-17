@@ -2,24 +2,17 @@ import { test, expect } from "@playwright/test";
 test("GitHub callback, review, filter, history, settings and deletion", async ({
   page,
 }) => {
-  await page.route("https://github.com/login/oauth/authorize**", (route) => {
-    const url = new URL(route.request().url());
-    return route.fulfill({
-      status: 302,
-      headers: {
-        location:
-          "http://127.0.0.1:3000/api/v1/auth/github/callback?code=42&state=" +
-          url.searchParams.get("state"),
-      },
-    });
-  });
   const session = page.waitForResponse((r) =>
     r.url().endsWith("/auth/session"),
   );
   await page.goto("/");
   await session;
   await page.screenshot({ path: "test-results/landing.png", fullPage: true });
+  const callback = page.waitForResponse((r) =>
+    r.url().includes("/api/v1/auth/github/callback?"),
+  );
   await page.getByText("Continue with GitHub").click();
+  expect((await callback).status()).toBe(303);
   await expect(
     page.getByRole("heading", { name: "Repositories", exact: true }),
   ).toBeVisible({ timeout: 10000 });
