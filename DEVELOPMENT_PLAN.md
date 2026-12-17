@@ -1,6 +1,13 @@
 # RepoLens AI | Development plan
 
-**Phase 9 is implemented. Release evaluation and deployment checks remain pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 10 is implemented. Live GitHub App publication is unverified. Release evaluation and deployment checks remain pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 10 checks
+
+- Compare incremental chunks and dependency edges against a fresh build. Check scope isolation on PostgreSQL and Qdrant.
+- Exercise report citations, policy snapshots, severity thresholds and mobile layout. Keep Gemini offline.
+- Simulate signed events, authentication, expiration, replay, changed heads and one approved review. Run the integration suite on SQLite and disposable PostgreSQL.
+- Retain the Phase 11 evaluation and Phase 12 release checks before deployment.
 
 ## Phase 9 checks
 
@@ -82,7 +89,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 7 · Verification (implemented) | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
 | 8 · MCP (implemented) | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
 | 9 · Web (implemented) | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
-| 10 · Advanced integrations | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
+| 10 · Advanced integrations (implemented) | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
 | 11 · Evaluation | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
 | 12 · Release | Harden images, verify restoration, load-test worker limits, check licensing, choose open-source license with owner, document deployment and rollback | Fresh-machine installation, recovery drill, CI and live demonstration pass |
 

@@ -58,6 +58,7 @@ def main():
     build = commands.add_parser("index")
     build.add_argument("url")
     build.add_argument("--ref")
+    build.add_argument("--base", help="Reuse screened chunks from this indexed commit SHA")
     lookup = commands.add_parser("search")
     remove = commands.add_parser("purge")
     for cmd in (lookup, remove):
@@ -75,9 +76,18 @@ def main():
             encoder = Encoder()
             sources = {}
             snap = ingest(args.url, args.ref, on_source=sources.__setitem__)
-            chunks, skipped = prepare(snap, sources, encoder.count)
+            previous = ()
+            if args.base:
+                if not re.fullmatch("[a-f0-9]{40}", args.base):
+                    parser.error("Use the full base SHA")
+                previous = Index("local", repo, args.base, VERSION).previous()
+            chunks, skipped = prepare(snap, sources, encoder.count, previous=previous)
             idx = Index("local", repo, snap["sha"], VERSION)
             output = dict(idx.replace(chunks, encoder), sha=snap["sha"], skipped=skipped)
+            prior = {(c["path"], c.get("sha256"), c.get("screen")) for c in previous}
+            output["reused_files"] = len(
+                {c["path"] for c in chunks if (c["path"], c["sha256"], c["screen"]) in prior}
+            )
         else:
             if not re.fullmatch("[a-f0-9]{40}", args.sha):
                 parser.error("Use the full snapshot SHA")
@@ -89,6 +99,12 @@ def main():
                 results = search(idx, Encoder(), args.query, args.mode)
                 output = {"repository": repo, "sha": args.sha, "results": results}
         print(json.dumps(output, indent=2))
-    except (ValueError, KeyError, OSError, SQLAlchemyError, httpx.HTTPError,
-            subprocess.SubprocessError) as exc:
+    except (
+        ValueError,
+        KeyError,
+        OSError,
+        SQLAlchemyError,
+        httpx.HTTPError,
+        subprocess.SubprocessError,
+    ) as exc:
         parser.exit(1, f"{type(exc).__name__}: check model, source, Docker and services.\n")

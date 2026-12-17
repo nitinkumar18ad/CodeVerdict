@@ -9,12 +9,13 @@ from repolens_storage import database_ready, vector_ready
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
-from repolens_api import auth, web
+from repolens_api import auth, github_app, web
 
 app = FastAPI(title="RepoLens AI", version="0.1.0")
 logger = logging.getLogger(__name__)
 app.include_router(auth.router)
 app.include_router(web.router)
+app.include_router(github_app.router)
 
 
 @app.middleware("http")

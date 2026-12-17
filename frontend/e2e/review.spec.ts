@@ -22,14 +22,22 @@ test("GitHub callback, review, filter, history, settings and deletion", async ({
   await page.getByText("Start review").click();
   await expect(page.getByText("Quality score")).toBeVisible({ timeout: 12000 });
   await page.getByText("Unused import", { exact: false }).first().click();
-  await expect(page.getByText("Suggested fix")).toBeVisible();
+  await expect(page.getByText("Suggested fix", { exact: true })).toBeVisible();
   await page.screenshot({ path: "test-results/report.png", fullPage: true });
+  await page.getByLabel("Review question").fill("What should I fix first?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByRole("link", { name: "app.py:1-1" })).toHaveAttribute(
+    "href",
+    /app.py#L1-L1$/,
+  );
   await page.getByLabel("severity").selectOption("high");
   await expect(page.getByText(/No matching/)).toBeVisible();
   await page.getByRole("button", { name: "Repositories", exact: true }).click();
   await page.getByRole("button", { name: /owner\/demo/ }).click();
   await expect(page.getByText("Quality score")).toBeVisible();
   await page.getByLabel("Settings").click();
+  await expect(page.getByText("Save settings")).toBeEnabled();
+  await page.getByLabel("Minimum score").fill("80");
   await page.getByText("Save settings").click();
   await page.getByRole("button", { name: /owner\/demo/ }).click();
   await page.getByText("Remove repository").click();

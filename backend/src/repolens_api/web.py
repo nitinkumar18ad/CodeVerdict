@@ -14,6 +14,7 @@ from repolens.scoring import WEIGHTS, validate_weights
 from repolens_storage import engine
 from sqlalchemy import text
 
+from repolens_api import policy
 from repolens_api.auth import session
 
 router = APIRouter(prefix="/api/v1")
@@ -86,16 +87,30 @@ def prefs(db, owner):
 @router.get("/settings")
 def settings(user: User):
     with engine.connect() as db:
-        return {"weights": prefs(db, user["owner"]), "defaults": WEIGHTS, "mode": "static"}
+        return {
+            "weights": prefs(db, user["owner"]),
+            "defaults": WEIGHTS,
+            "mode": "static",
+            "rules": policy.current(db, user["owner"]),
+        }
 
 
 @router.put("/settings")
 def update(weights: dict, user: User):
+    rules = weights.pop("rules", None)
     try:
+        if rules is not None:
+            rules = policy.Policy.model_validate(rules)
         validate_weights(weights)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from None
+    except ValueError:
+        raise HTTPException(422, "Invalid weights or rules") from None
     with engine.begin() as db:
+        if rules is not None:
+            db.execute(
+                text("""INSERT INTO web_rules VALUES (:o,:r)
+                ON CONFLICT(owner) DO UPDATE SET rules=excluded.rules"""),
+                dict(o=user["owner"], r=rules.model_dump_json()),
+            )
         db.execute(
             text("""INSERT INTO web_preferences VALUES (:o,:w)
             ON CONFLICT(owner) DO UPDATE SET weights=excluded.weights"""),
@@ -226,7 +241,14 @@ def start(
             text("""INSERT INTO web_runs(id,snapshot,owner,request_key,state,stage,created,weights)
            VALUES (:id,:s,:o,:key,'queued','Waiting for worker',:t,:w)"""),
             dict(
-                id=uid, s=body.snapshot_id, o=owner, key=key, t=now, w=json.dumps(prefs(db, owner))
+                id=uid,
+                s=body.snapshot_id,
+                o=owner,
+                key=key,
+                t=now,
+                w=json.dumps(
+                    dict(weights=prefs(db, owner), rules=policy.current(db, owner).model_dump())
+                ),
             ),
         )
         return dict(run_id=uid, state="queued")
@@ -287,6 +309,14 @@ def report_for(uid, user):
     if not raw:
         raise HTTPException(409, "Report unavailable")
     return json.loads(raw)
+
+
+@router.post("/runs/{uid}/chat")
+def chat(uid: str, body: policy.Question, user: User):
+    try:
+        return policy.answer(report_for(uid, user), body)
+    except ValueError:
+        raise HTTPException(422, "Ask about a finding") from None
 
 
 @router.get("/runs/{uid}/report")

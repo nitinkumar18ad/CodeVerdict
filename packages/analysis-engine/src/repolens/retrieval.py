@@ -5,7 +5,9 @@ import posixpath
 import re
 from collections import defaultdict
 
-from repolens.static import normalize, sandbox
+from repolens.static import VERSIONS, normalize, sandbox
+
+SCREEN = "windows-v1/gitleaks-" + VERSIONS["gitleaks"]
 
 
 def dependencies(entry, paths):
@@ -70,7 +72,11 @@ def windows(entry, source, count):
     yield from emit()
 
 
-def prepare(snapshot, sources, count, scan=sandbox):
+def prepare(snapshot, sources, count, scan=sandbox, *, previous=()):
+    cached = defaultdict(list)
+    for part in previous:
+        if part.get("screen") == SCREEN:
+            cached[(part["path"], part["sha256"])].append(part)
     chunks, skipped = [], []
     for item in snapshot["files"]:
         path = item["path"]
@@ -79,6 +85,14 @@ def prepare(snapshot, sources, count, scan=sandbox):
         data = sources[path]
         if hashlib.sha256(data).hexdigest() != item["sha256"]:
             raise ValueError("Source changed")
+        prior = cached.get((path, item["sha256"]))
+        if prior and not item["syntax_errors"]:
+            for part in prior:
+                value = words(part["symbol"] + "\n" + part["excerpt"])
+                chunks.append(dict(part, representation=value))
+            if len(chunks) > 10000:
+                raise ValueError("Index exceeds 10000 chunks")
+            continue
         # Discard the whole file on a hit so multiline secrets never enter embeddings.
         result = scan("manifest", data)
         if normalize("gitleaks", result["gitleaks"], data):
@@ -92,6 +106,8 @@ def prepare(snapshot, sources, count, scan=sandbox):
         except ValueError:
             skipped.append({"reason": "oversized line", "path": path})
             continue
+        for part in parts:
+            part.update(sha256=item["sha256"], screen=SCREEN)
         chunks.extend(parts)
         if len(chunks) > 10000:
             raise ValueError("Index exceeds 10000 chunks")

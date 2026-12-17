@@ -10,6 +10,8 @@ from repolens.static import analyze, sandbox
 from repolens_storage import engine
 from sqlalchemy import text
 
+from repolens_api.policy import evaluate
+
 
 class Stopped(Exception):
     pass
@@ -91,12 +93,14 @@ def work(loader=ingest, runner=sandbox):
         data = analyze(snap, sources, scan)
         update(job, "Verifying evidence", done, len(sources))
         data.update(languages=snap["languages"], frameworks=snap["frameworks"])
+        config = json.loads(job["weights"])
         data["quality"] = score(
             data["findings"],
             data["measured_lines"],
             complete=data["status"] == "complete",
-            weights=json.loads(job["weights"]),
+            weights=config.get("weights", config),
         )
+        evaluate(data, config.get("rules", {}))
         final = "completed" if data["status"] == "complete" else "partial"
         update(job, "Report ready", done, len(sources), state=final, report=data)
     except Stopped:

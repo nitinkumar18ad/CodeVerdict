@@ -58,6 +58,7 @@ async function list(path: string) {
 const active = (r?: Data) => r && ["running", "queued"].includes(r.state);
 const date = (v: number) => new Date(v / 1000000).toLocaleString();
 function SettingsPanel({ done }: { done: () => void }) {
+  const [rules, setRules] = useState<Data>({});
   const [w, set] = useState<Record<string, number>>({}),
     [defaults, reset] = useState({}),
     [msg, say] = useState("");
@@ -65,6 +66,7 @@ function SettingsPanel({ done }: { done: () => void }) {
     request("/settings")
       .then((x) => {
         set(x.weights);
+        setRules(x.rules);
         reset(x.defaults);
       })
       .catch((e) => say(e.message));
@@ -93,6 +95,39 @@ function SettingsPanel({ done }: { done: () => void }) {
           </label>
         ))}
       </div>
+      <h2 className="mt-5">Quality gate</h2>
+      <p>
+        These limits can tighten the built-in checks. Zero disables a minimum.
+      </p>
+      <div className="weights">
+        {["minimum_score", "minimum_coverage"].map((k) => (
+          <label key={k}>
+            {k === "minimum_score" ? "Minimum score" : "Minimum coverage (%)"}
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={rules[k] ?? 0}
+              onChange={(e) =>
+                setRules({ ...rules, [k]: Number(e.target.value) })
+              }
+            />
+          </label>
+        ))}
+        <label>
+          Block confirmed findings at or above
+          <select
+            value={rules.block_severity ?? "off"}
+            onChange={(e) =>
+              setRules({ ...rules, block_severity: e.target.value })
+            }
+          >
+            {["off", "critical", "high", "medium", "low"].map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <p>Local static analysis · Gemini offline · No model charges</p>
       <div className="row">
         <strong>Total {sum}%</strong>
@@ -100,6 +135,11 @@ function SettingsPanel({ done }: { done: () => void }) {
           variant="secondary"
           onClick={() => {
             set(defaults);
+            setRules({
+              minimum_score: 0,
+              minimum_coverage: 0,
+              block_severity: "off",
+            });
             say("");
           }}
         >
@@ -108,7 +148,7 @@ function SettingsPanel({ done }: { done: () => void }) {
         <Button
           disabled={sum !== 100}
           onClick={() =>
-            request("/settings", "PUT", w)
+            request("/settings", "PUT", { ...w, rules })
               .then(done)
               .catch((e) => say(e.message))
           }
@@ -120,6 +160,171 @@ function SettingsPanel({ done }: { done: () => void }) {
     </section>
   );
 }
+function ReviewAssistant({
+  id,
+  name,
+  sha,
+}: {
+  id: string;
+  name: string;
+  sha: string;
+}) {
+  const [messages, setMessages] = useState<Data[]>([]),
+    [draft, setDraft] = useState<Data>(),
+    [pulls, show] = useState<Data[]>([]),
+    [msg, say] = useState(""),
+    [busy, wait] = useState(false),
+    [focused, focus] = useState<Data>();
+  useEffect(() => {
+    request("/pulls")
+      .then((x) =>
+        show(x.items.filter((p: Data) => p.sha === sha && p.name === name)),
+      )
+      .catch((e) => say(e.message));
+  }, [sha, name]);
+  async function perform(fn: () => Promise<void>) {
+    wait(true);
+    say("");
+    try {
+      await fn();
+    } catch (e) {
+      say((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  const path = "/runs/" + id;
+  return (
+    <section className="box">
+      <h2>Ask about this review</h2>
+      <p>Search the findings and suggested fixes. Answers stay local.</p>
+      <div aria-live="polite">
+        {messages.map((m, i) => (
+          <div className="fix" key={i}>
+            <strong>{m.question}</strong>
+            <p>{m.message}</p>
+            {m.citations.map((c: Data) => (
+              <div key={c.id}>
+                <p>{c.text}</p>
+                <div className="row">
+                  <a
+                    className="link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={
+                      "https://github.com/" +
+                      name +
+                      "/blob/" +
+                      c.sha +
+                      "/" +
+                      c.path.split("/").map(encodeURIComponent).join("/") +
+                      "#L" +
+                      c.start +
+                      "-L" +
+                      c.end
+                    }
+                  >
+                    {c.path}:{c.start}-{c.end} <ExternalLink size={14} />
+                  </a>
+                  <Button variant="ghost" onClick={() => focus(c)}>
+                    Ask a follow-up
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      {focused && (
+        <button className="link" onClick={() => focus(undefined)}>
+          Focused on {focused.path}:{focused.start} (clear)
+        </button>
+      )}
+      <form
+        className="flex flex-wrap gap-3 mt-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          const question = String(new FormData(form).get("question")).trim();
+          if (question)
+            perform(async () => {
+              const reply = await request(path + "/chat", "POST", {
+                question,
+                finding_id: focused?.id,
+              });
+              setMessages((prev) => [
+                ...prev.slice(-5),
+                { question, ...reply },
+              ]);
+              form.reset();
+            });
+        }}
+      >
+        <input
+          className="flex-1 min-w-0"
+          aria-label="Review question"
+          name="question"
+          placeholder="What should I fix first?"
+          required
+          maxLength={500}
+        />
+        <Button disabled={busy}>Ask</Button>
+      </form>
+      {pulls.map((p) => (
+        <Button
+          className="mt-3"
+          variant="secondary"
+          key={p.number}
+          disabled={busy}
+          onClick={() =>
+            perform(async () =>
+              setDraft(
+                await request(path + "/pulls/" + p.number + "/preview", "POST"),
+              ),
+            )
+          }
+        >
+          Preview comment for PR #{p.number}
+        </Button>
+      ))}
+      {draft && (
+        <div className="fix">
+          <strong>
+            {draft.name} #{draft.number}
+          </strong>
+          <p className="whitespace-pre-wrap break-all">{draft.body}</p>
+          <div className="row">
+            <Button
+              disabled={busy}
+              onClick={() =>
+                perform(async () => {
+                  setDraft(undefined);
+                  await request(
+                    path + "/pulls/" + draft.number + "/publish",
+                    "POST",
+                    { token: draft.token, confirm: true },
+                  );
+                  say("Posted to GitHub.");
+                })
+              }
+            >
+              Approve and post on GitHub
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => setDraft(undefined)}
+            >
+              Discard
+            </Button>
+          </div>
+        </div>
+      )}
+      {msg && <p role="status">{msg}</p>}
+    </section>
+  );
+}
+
 function Report({ id, name }: { id: string; name: string }) {
   const [data, set] = useState<Data>(),
     [filters, filter] = useState({
@@ -191,6 +396,13 @@ function Report({ id, name }: { id: string; name: string }) {
       </div>
       <div className="box">
         <h2>Category scores</h2>
+        {quality.rules && (
+          <p>
+            Minimum score {quality.rules.minimum_score} / 100, minimum coverage{" "}
+            {quality.rules.minimum_coverage}%, severity block{" "}
+            {quality.rules.block_severity}.
+          </p>
+        )}
         <div className="metrics">
           {Object.entries<Data>(quality.categories).map(([k, v]) => (
             <div key={k}>
@@ -222,6 +434,7 @@ function Report({ id, name }: { id: string; name: string }) {
           ))}
         </details>
       </div>
+      <ReviewAssistant key={id} id={id} name={name} sha={data.sha} />
       <div className="box">
         <div className="row">
           <h2>Findings {page?.total ?? ""}</h2>
@@ -346,6 +559,7 @@ function Report({ id, name }: { id: string; name: string }) {
 export default function Home() {
   const [user, session] = useState<Data>(),
     [err, error] = useState(""),
+    [pulls, setPulls] = useState<Data[]>([]),
     [repos, store] = useState<Data[]>([]),
     [repo, select] = useState<Data>(),
     [runs, history] = useState<Data[]>([]),
@@ -365,6 +579,12 @@ export default function Home() {
       );
   }, []);
   const rid = repo?.repository_id;
+  useEffect(() => {
+    if (user?.login && !rid)
+      request("/pulls")
+        .then((x) => setPulls(x.items))
+        .catch((e) => error(e.message));
+  }, [user, rid, refresh]);
   useEffect(() => {
     if (!user?.login) return;
     let live = true;
@@ -540,6 +760,31 @@ export default function Home() {
               </Button>
             </form>
             <div className="box">
+              {pulls.length > 0 && (
+                <>
+                  <h2>Open pull requests</h2>
+                  {pulls.map((p) => (
+                    <button
+                      className="repo"
+                      key={p.name + p.number}
+                      disabled={busy}
+                      onClick={() =>
+                        act(async () => {
+                          const row = await request("/repositories", "POST", {
+                            url: "https://github.com/" + p.name,
+                            ref: p.sha,
+                          });
+                          open(row);
+                          await start(row);
+                        })
+                      }
+                    >
+                      Review {p.name} #{p.number}{" "}
+                      <code>{p.sha.slice(0, 8)}</code>
+                    </button>
+                  ))}
+                </>
+              )}
               <h2>Review history</h2>
               {!repos.length && (
                 <div className="empty">

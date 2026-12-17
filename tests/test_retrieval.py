@@ -104,7 +104,10 @@ def test_real_retrieval(monkeypatch):
     assert idx.location("accounts.py", 2)["symbol"] == "reset_password"
     assert not other.location("accounts.py", 2)
     assert idx.replace(chunks, encoder)["embedded"] == 0
-    assert revision.replace(chunks, encoder)["embedded"] == 0
+    assert not other.previous()
+    reused, exclusions = prepare(snap, sources, encoder.count, previous=idx.previous())
+    assert reused == chunks and exclusions == skipped
+    assert revision.replace(reused, encoder)["embedded"] == 0
     assert not search(other, encoder, "reset password")
     assert other.replace(chunks, encoder)["embedded"] > 0
     assert not other.read(idx.candidates("password", None)[0])

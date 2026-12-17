@@ -92,6 +92,12 @@ class Index:
             qdrant("/delete?wait=true", {"points": [str(uid) for uid in batch]})
         return {"chunks": len(rows), "embedded": len(missing), "reused": len(rows) - len(missing)}
 
+    def previous(self):
+        with engine.connect() as conn:
+            return conn.scalars(text("""
+                SELECT metadata FROM search_chunks WHERE scope=:s ORDER BY path, first_line
+            """), {"s": self.scope}).all()
+
     def candidates(self, query, vector):
         lexical, dense = [], []
         params = {"s": self.scope, "q": query}

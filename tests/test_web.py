@@ -30,8 +30,9 @@ def fixture_db(path=None):
 
     with db.begin() as conn:
         conn.execute(text("CREATE TABLE users(id TEXT PRIMARY KEY,github_id BIGINT UNIQUE)"))
-        for sql in runpy.run_path("packages/storage/migrations/versions/0003_web.py")["DDL"]:
-            conn.execute(text(sql))
+        for name in ("0003_web", "0004_integrations"):
+            for sql in runpy.run_path(f"packages/storage/migrations/versions/{name}.py")["DDL"]:
+                conn.execute(text(sql))
     return db
 
 

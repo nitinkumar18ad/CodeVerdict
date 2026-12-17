@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "repolens-api"
 version = "0.1.0"
 requires-python = ">=3.13,<3.14"
-dependencies = ["repolens-engine==0.1.0", "repolens-storage==0.1.0", "fastapi==0.116.1", "uvicorn==0.35.0"]
+dependencies = ["repolens-engine==0.1.0", "repolens-storage==0.1.0", "fastapi==0.116.1", "uvicorn==0.35.0", "pyjwt[crypto]==2.15.1"]
 
 [project.scripts]
 repolens-worker = "repolens_api.worker:main"

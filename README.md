@@ -2,6 +2,22 @@
 
 RepoLens provides local command-line review and a [standalone MCP server](mcp-server/README.md) with 11 read-only tools. The Next.js dashboard uses FastAPI and a PostgreSQL worker to review public GitHub repositories.
 
+## Phase 10 integrations
+
+Apply `alembic upgrade head` from the root after updating the Python environment. Restart the API and worker together. Older jobs retain their original weights.
+
+- **Incremental search**. After indexing a base commit, run `repolens-search index https://github.com/OWNER/REPO --ref NEW_SHA --base BASE_SHA` using full commit IDs. The CLI still fetches and checks the snapshot. It reuses screened chunks by scope, path, digest and version, recomputes import edges, reuses embeddings and writes an independent index. A missing base falls back to a full build. Purge old revisions separately.
+- **Review chat**. Ask about a rule, severity or file from a report, or choose a cited finding for follow-up. Local matching returns up to three findings with links to the reviewed lines. It cannot answer general questions about unseen code. The conversation stays in browser memory.
+- **Custom policy**. Settings can require a minimum score, measured coverage or a severity cutoff for confirmed findings. Defaults preserve the original gate. A positive minimum score rejects an unknown score. Rules are captured at queue time.
+
+### Optional GitHub App
+
+The default configuration accepts no webhooks and posts nothing. For a pilot, import a public repository under the designated GitHub user. Configure the app to deliver pull request events as JSON to the HTTPS endpoint `/api/v1/github/events`. Set REPOLENS_WEBHOOK_SECRET, REPOLENS_INSTALLATION_ID, REPOLENS_REPOSITORY_ID and REPOLENS_OPERATOR_ID in the API environment. The operator value is the numeric GitHub user ID. One installation, repository and operator are supported per instance. Forks are excluded.
+
+Open, reopen, synchronize and close events update the pull request list. Refresh Repositories and select a PR to review its pinned revision. Incoming events never trigger publication. To enable manual comments, grant the app pull request write access, set REPOLENS_APP_ID and REPOLENS_APP_KEY_PATH to the app ID and a protected PEM path outside the checkout, then set REPOLENS_ALLOW_COMMENTS=true and restart the API.
+
+Preview the exact summary on a completed report. Approval lasts five minutes and is consumed once. Publication rechecks the live PR and targets the reviewed commit. A subsequent push may make the review outdated. An ambiguous send is reserved against retry, so check GitHub directly. Delivery identifiers and deduplication hashes survive repository deletion to prevent replay. The test suite uses simulated GitHub responses. No live installation is required.
+
 ## Run the Phase 9 web app
 
 Complete the Python install, Docker setup and scanner build below. Run `alembic upgrade head` from the project root. Refresh the editable backend install if upgrading from Phase 8.
