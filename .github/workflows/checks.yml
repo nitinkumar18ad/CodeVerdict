@@ -40,6 +40,13 @@ jobs:
         run: |
           docker build -t repolens-scanners:1 scanners
           SCANNER_TESTS=1 LIVE_TESTS=1 python -m pytest
+      - name: Verify retrieval with local model and live databases
+        env:
+          HF_HUB_DISABLE_XET: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+        run: |
+          repolens-search setup
+          RETRIEVAL_TESTS=1 python -m pytest -s tests/test_retrieval.py
       - name: Public GitHub ingestion smoke test
         if: github.event_name == 'push'
         run: |
