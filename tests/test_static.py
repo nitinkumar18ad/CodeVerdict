@@ -1,0 +1,93 @@
+import hashlib
+import json
+import os
+import subprocess
+
+import pytest
+from repolens import source_language
+from repolens.static import analyze
+
+LIVE = pytest.mark.skipif(os.getenv("SCANNER_TESTS") != "1", reason="Needs scanner image")
+
+
+def snapshot(files):
+    items = []
+    for path, content in files.items():
+        item = {"path": path, "sha256": hashlib.sha256(content).hexdigest()}
+        if source_language(path):
+            item["language"] = source_language(path)
+        items.append(item)
+    return {"sha": "a" * 40, "files": items}
+
+
+def test_duplicate_locations_and_provenance():
+    files = {"a.py": b"x\n" * 15, "b.py": b"x\n" * 15}
+
+    def runner(ext, data):
+        return {"gitleaks": [], "ruff": [["C901", 1, 1, None]] * 2,
+                "radon": [["complexity", 1, 12, 11], ["complexity", 13, 14, 10]]}
+
+    report = analyze(snapshot(files), files, runner)
+    assert report == analyze(snapshot(files), files, runner)
+    assert len(report["metrics"]) == 4
+    a, b = report["findings"]
+    assert a["id"] != b["id"]
+    assert a["end_line"] == 12
+    assert [p["tool"] for p in a["provenance"]] == ["ruff", "radon"]
+
+
+@pytest.mark.parametrize("bad", [None, [["F821", 0, 1, None]], [["unknown", 1, 1, None]],
+                                 [["F401", 1, 20, None]]])
+def test_invalid_report(bad):
+    files = {"x.py": b"pass"}
+    result = analyze(snapshot(files), files, lambda *_: {"ruff": bad, "radon": []})
+    assert result["status"] == "partial"
+    assert result["findings"] == []
+    assert [c["status"] for c in result["checks"]] == ["failed", "failed", "ok"]
+
+
+@pytest.mark.parametrize("error", [FileNotFoundError(), subprocess.TimeoutExpired("docker", 1)])
+def test_missing_or_slow(error):
+    def offline(*args):
+        raise error
+
+    files = {"a.ts": b"debugger;"}
+    assert analyze(snapshot(files), files, offline)["status"] == "partial"
+    assert analyze(snapshot({}), {}, offline)["status"] == "empty"
+
+
+def test_digest_mismatch():
+    with pytest.raises(ValueError, match="digest"):
+        analyze(snapshot({"a.py": b"pass"}), {"a.py": b"changed"})
+
+
+@LIVE
+def test_python_scanners():
+    code = b"import os\ndef decide(x):\n" + b"    if x: return 1\n" * 11
+    files = {"a.py": code}
+    report = analyze(snapshot(files), files)
+    assert report["status"] == "complete", report["checks"]
+    assert {f["rule"] for f in report["findings"]} == {"unused-import", "complexity"}
+    assert report["metrics"][0]["complexity"] == 12
+
+
+@LIVE
+@pytest.mark.parametrize("ext", ["js", "jsx", "tsx", "ts"])
+def test_js_scanners(ext):
+    arg = "x: boolean" if ext.startswith("ts") else "x"
+    source = f"function demo({arg}) {{ debugger; if (x) return 1; return 0; }}"
+    files = {"demo." + ext: source.encode()}
+    report = analyze(snapshot(files), files)
+    assert report["status"] == "complete", report["checks"]
+    assert [f["rule"] for f in report["findings"]] == ["debugger"]
+    assert report["metrics"][0]["complexity"] == 2
+
+
+@LIVE
+def test_secret_redaction():
+    canary = "ghp_" + "AbC123" * 6
+    files = {"package.json": json.dumps({"token": canary}).encode()}
+    report = analyze(snapshot(files), files)
+    assert canary not in json.dumps(report)
+    assert report["status"] == "complete", report["checks"]
+    assert report["findings"][0]["category"] == "security"

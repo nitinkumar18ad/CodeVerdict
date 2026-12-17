@@ -96,7 +96,7 @@ def dependencies(name, text):
     return sorted({n.lower() for n in names if re.fullmatch(r"@?[\w.-]+(?:/[\w.-]+)?", n)})
 
 
-def ingest(url: str, ref: str | None = None, *, transport=None) -> dict:
+def ingest(url: str, ref: str | None = None, *, transport=None, on_source=None) -> dict:
     repo = validate(url, ref)
     with httpx.Client(timeout=15, trust_env=False, transport=transport) as client:
         meta = request(client, repo)
@@ -146,6 +146,8 @@ def ingest(url: str, ref: str | None = None, *, transport=None) -> dict:
                 entry["sha256"] = hashlib.sha256(data).hexdigest()
                 entry["lines"] = len(text.splitlines())
                 path = entry["path"]
+                if on_source is not None:
+                    on_source(path, data)
                 if source_language(path):
                     entry.update(parse(path, data))
                     languages[entry["language"]] += 1

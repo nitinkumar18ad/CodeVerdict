@@ -36,6 +36,10 @@ jobs:
           python -m repolens_storage.init_vectors
           python -m repolens_storage.init_vectors
           LIVE_TESTS=1 python -m pytest
+      - name: Build and test isolated static scanners
+        run: |
+          docker build -t repolens-scanners:1 scanners
+          SCANNER_TESTS=1 LIVE_TESTS=1 python -m pytest
       - name: Public GitHub ingestion smoke test
         if: github.event_name == 'push'
         run: |
