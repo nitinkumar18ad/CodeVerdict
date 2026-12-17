@@ -1,0 +1,675 @@
+"use client";
+import { useState, useEffect } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Plus,
+  Trash2,
+  Settings,
+  LogOut,
+  GitBranch,
+  ChevronDown,
+  ExternalLink,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
+import { Landing, Logo } from "./landing";
+import { Button } from "../components/ui/button";
+type Data = Record<string, any>;
+const api = "/api/v1";
+let csrf = "";
+async function request(
+  path: string,
+  method = "GET",
+  body?: Data,
+  key?: string,
+) {
+  const r = await fetch(api + path, {
+    method,
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrf,
+      ...(key ? { "Idempotency-Key": key } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 204) return {};
+  const value = await r.json().catch(() => ({
+    message: "The API is unavailable. Check the server connection.",
+  }));
+  if (!r.ok) {
+    if (r.status === 401) location.reload();
+    throw Error(value.message || "Request failed");
+  }
+  return value;
+}
+async function list(path: string) {
+  let rows: Data[] = [],
+    cursor = 0;
+  do {
+    const page = await request(path + "?limit=100&cursor=" + cursor);
+    rows = rows.concat(page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return rows;
+}
+const active = (r?: Data) => r && ["running", "queued"].includes(r.state);
+const date = (v: number) => new Date(v / 1000000).toLocaleString();
+function SettingsPanel({ done }: { done: () => void }) {
+  const [w, set] = useState<Record<string, number>>({}),
+    [defaults, reset] = useState({}),
+    [msg, say] = useState("");
+  useEffect(() => {
+    request("/settings")
+      .then((x) => {
+        set(x.weights);
+        reset(x.defaults);
+      })
+      .catch((e) => say(e.message));
+  }, []);
+  const sum = Object.values(w).reduce((a, b) => a + b, 0);
+  return (
+    <section className="box">
+      <h2>Scoring weights</h2>
+      <p>
+        Changes apply to future reviews. Unmeasured categories stay unknown.
+      </p>
+      <div className="weights">
+        {Object.entries(w).map(([name, v]) => (
+          <label key={name}>
+            {name}
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={v}
+              onChange={(e) => {
+                say("");
+                set({ ...w, [name]: Number(e.target.value) });
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      <p>Local static analysis · Gemini offline · No model charges</p>
+      <div className="row">
+        <strong>Total {sum}%</strong>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            set(defaults);
+            say("");
+          }}
+        >
+          Reset defaults
+        </Button>
+        <Button
+          disabled={sum !== 100}
+          onClick={() =>
+            request("/settings", "PUT", w)
+              .then(done)
+              .catch((e) => say(e.message))
+          }
+        >
+          Save settings
+        </Button>
+      </div>
+      {msg && <p role="alert">{msg}</p>}
+    </section>
+  );
+}
+function Report({ id, name }: { id: string; name: string }) {
+  const [data, set] = useState<Data>(),
+    [filters, filter] = useState({
+      q: "",
+      severity: "",
+      status: "",
+      category: "",
+    }),
+    [page, show] = useState<Data>(),
+    [cursor, move] = useState(0),
+    [err, error] = useState("");
+  useEffect(() => {
+    request("/runs/" + id + "/report")
+      .then(set)
+      .catch((e) => error(e.message));
+  }, [id]);
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => {
+      request(
+        "/runs/" +
+          id +
+          "/findings?" +
+          new URLSearchParams({ ...filters, cursor: String(cursor) }),
+      )
+        .then((p) => {
+          if (live) show(p);
+        })
+        .catch((e) => {
+          if (live) error(e.message);
+        });
+    }, 180);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [id, filters, cursor]);
+  if (err) return <p role="alert">{err}</p>;
+  if (!data) return <p>Loading report…</p>;
+  const quality = data.quality;
+  return (
+    <>
+      <div className="summary box">
+        <div>
+          <small>Quality score</small>
+          <b>
+            {quality.overall ?? "—"} <span>/ 100</span>
+          </b>
+          <p>{quality.measured_weight}% of weight measured</p>
+        </div>
+        <div>
+          <small>Quality gate</small>
+          <b className={quality.gate}>{quality.gate}</b>
+          <p>
+            {quality.reasons
+              .map((r: string) => r.replaceAll("_", " "))
+              .join(", ") || "Required checks complete"}
+          </p>
+        </div>
+        <div>
+          <small>Source files</small>
+          <b>
+            {Object.values<number>(data.languages).reduce((s, x) => s + x, 0)}
+          </b>
+          <p>
+            {Object.keys(data.languages).join(", ") || "No supported source"}
+          </p>
+        </div>
+      </div>
+      <div className="box">
+        <h2>Category scores</h2>
+        <div className="metrics">
+          {Object.entries<Data>(quality.categories).map(([k, v]) => (
+            <div key={k}>
+              <div className="row">
+                <span>{k}</span>
+                <strong>{v.score ?? "Unknown"}</strong>
+              </div>
+              <div className="bar">
+                <div style={{ width: (v.score ?? 0) + "%" }} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <details>
+          <summary>
+            Checks and exclusions ·{" "}
+            {data.checks.filter((c: Data) => c.status !== "ok").length} failed ·{" "}
+            {data.exclusions.length} skipped
+          </summary>
+          {data.checks.map((c: Data, i: number) => (
+            <p key={i}>
+              {c.path} · {c.tool} · {c.status}
+            </p>
+          ))}
+          {data.exclusions.map((c: Data, i: number) => (
+            <p key={i}>
+              {c.path} · {c.reason}
+            </p>
+          ))}
+        </details>
+      </div>
+      <div className="box">
+        <div className="row">
+          <h2>Findings {page?.total ?? ""}</h2>
+          <p>
+            {Object.entries(data.counts)
+              .map(([k, v]) => v + " " + k)
+              .join(" · ")}
+          </p>
+        </div>
+        <div className="filters">
+          <label className="search">
+            <Search size={16} />
+            <input
+              placeholder="Search files or rules"
+              aria-label="Search findings"
+              value={filters.q}
+              onChange={(e) => {
+                move(0);
+                filter({ ...filters, q: e.target.value });
+              }}
+            />
+          </label>
+          {(["severity", "status", "category"] as const).map((k) => (
+            <select
+              aria-label={k}
+              key={k}
+              value={filters[k]}
+              onChange={(e) => {
+                move(0);
+                filter({ ...filters, [k]: e.target.value });
+              }}
+            >
+              <option value="">
+                All{" "}
+                {k === "category"
+                  ? "categories"
+                  : k === "status"
+                    ? "statuses"
+                    : "severities"}
+              </option>
+              {(k === "severity"
+                ? Object.keys(data.counts)
+                : k === "category"
+                  ? Object.keys(quality.categories)
+                  : ["confirmed", "suspected"]
+              ).map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          ))}
+        </div>
+        {page?.items.map((issue: Data) => (
+          <details key={issue.id}>
+            <summary>
+              <span className={"tag " + issue.severity}>{issue.severity}</span>{" "}
+              {issue.description}
+              <ChevronDown size={16} />
+              <code>
+                {issue.path}:{issue.start_line}–{issue.end_line}
+              </code>
+            </summary>
+            <p>
+              <strong>
+                {issue.status} · {issue.category}
+              </strong>{" "}
+              · {issue.verification_reason}
+            </p>
+            <p>{issue.impact}</p>
+            <div className="fix">
+              <strong>Suggested fix</strong>
+              <p>{issue.suggested_fix}</p>
+            </div>
+            <p>
+              Evidence redacted ·{" "}
+              {issue.provenance
+                .map((p: Data) => p.tool + " " + p.rule)
+                .join(", ")}
+            </p>
+            <a
+              className="link"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={
+                "https://github.com/" +
+                name +
+                "/blob/" +
+                data.sha +
+                "/" +
+                issue.path.split("/").map(encodeURIComponent).join("/") +
+                "#L" +
+                issue.start_line +
+                "-L" +
+                issue.end_line
+              }
+            >
+              View source on GitHub <ExternalLink size={14} />
+            </a>
+          </details>
+        ))}
+        {page?.total === 0 && <p>No matching findings for these checks.</p>}
+        {(cursor > 0 || page?.next_cursor) && (
+          <div className="row">
+            <Button
+              variant="secondary"
+              disabled={!cursor}
+              onClick={() => move(cursor - 25)}
+            >
+              Previous
+            </Button>
+            <Button
+              disabled={!page?.next_cursor}
+              onClick={() => move(page?.next_cursor ?? 0)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+export default function Home() {
+  const [user, session] = useState<Data>(),
+    [err, error] = useState(""),
+    [repos, store] = useState<Data[]>([]),
+    [repo, select] = useState<Data>(),
+    [runs, history] = useState<Data[]>([]),
+    [run, view] = useState<Data>(),
+    [settings, configure] = useState(false),
+    [busy, wait] = useState(false),
+    [refresh, reload] = useState(0),
+    [remove, confirm] = useState(false);
+  useEffect(() => {
+    request("/auth/session")
+      .then((x) => {
+        csrf = x.csrf || "";
+        session(x);
+      })
+      .catch(() =>
+        error("Could not reach the review API. Start FastAPI and refresh."),
+      );
+  }, []);
+  const rid = repo?.repository_id;
+  useEffect(() => {
+    if (!user?.login) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function sync() {
+      try {
+        const rows = await list(
+          rid ? "/repositories/" + rid + "/runs" : "/repositories",
+        );
+        if (!live) return;
+        if (rid) {
+          history(rows);
+          view(
+            (prev) => rows.find((x) => x.run_id === prev?.run_id) || rows[0],
+          );
+        } else store(rows);
+        if (rows.some((x) => active(rid ? x : x.latest)))
+          timer = setTimeout(sync, 1500);
+      } catch (e) {
+        if (live) error((e as Error).message);
+      }
+    }
+    sync();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [user, rid, refresh]);
+  if (!user?.login)
+    return (
+      <Landing
+        error={err}
+        login={() => {
+          if (user?.configured) location.assign(api + "/auth/github");
+          else
+            error(
+              user
+                ? "GitHub sign-in needs an OAuth client ID and secret. See the web setup guide in the README."
+                : "Waiting for the API. Refresh if it is unavailable.",
+            );
+        }}
+      />
+    );
+  function open(row?: Data) {
+    select(row);
+    view(undefined);
+    history([]);
+    configure(false);
+    confirm(false);
+    error("");
+    reload((x) => x + 1);
+  }
+  async function act(fn: () => Promise<void>) {
+    wait(true);
+    error("");
+    try {
+      await fn();
+      reload((x) => x + 1);
+    } catch (e) {
+      error((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  async function start(row: Data) {
+    const r = await request(
+      "/repositories/" + row.repository_id + "/runs",
+      "POST",
+      { snapshot_id: row.snapshot_id },
+      crypto.randomUUID(),
+    );
+    view(r);
+  }
+  return (
+    <main className="workspace">
+      <header>
+        <button onClick={() => open()}>
+          <Logo />
+        </button>
+        <div className="row">
+          <span className="username">@{user.login}</span>
+          <Button
+            variant="ghost"
+            aria-label="Settings"
+            onClick={() => {
+              open();
+              configure(true);
+            }}
+          >
+            <Settings size={18} />
+          </Button>
+          <Button
+            variant="secondary"
+            aria-label="Sign out"
+            onClick={() =>
+              act(async () => {
+                await request("/auth/logout", "POST");
+                location.reload();
+              })
+            }
+          >
+            <LogOut size={16} />
+            Sign out
+          </Button>
+        </div>
+      </header>
+      <div className="wrap">
+        {(repo || settings) && (
+          <button className="link mb-5" onClick={() => open()}>
+            <ArrowLeft size={16} />
+            Repositories
+          </button>
+        )}
+        <div className="row heading">
+          <h1>{settings ? "Settings" : repo?.name || "Repositories"}</h1>
+          {repo && (
+            <Button
+              disabled={busy || runs.some(active)}
+              onClick={() =>
+                act(() =>
+                  start({
+                    ...repo,
+                    snapshot_id: run?.snapshot_id || repo.snapshot_id,
+                  }),
+                )
+              }
+            >
+              <Plus size={17} />
+              Review again
+            </Button>
+          )}
+        </div>
+        {err && (
+          <div className="notice" role="alert">
+            {err}
+          </div>
+        )}
+        {settings ? (
+          <SettingsPanel done={() => open()} />
+        ) : !repo ? (
+          <>
+            <form
+              className="box import"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = new FormData(e.currentTarget);
+                act(async () => {
+                  const row = await request("/repositories", "POST", {
+                    url: String(form.get("url")).trim(),
+                    ref: String(form.get("ref")).trim() || null,
+                  });
+                  open(row);
+                  await start(row);
+                });
+              }}
+            >
+              <label>
+                Public GitHub repository
+                <input
+                  name="url"
+                  required
+                  type="url"
+                  placeholder="https://github.com/owner/repository"
+                />
+              </label>
+              <label>
+                Branch or SHA
+                <input name="ref" placeholder="Default branch" />
+              </label>
+              <Button disabled={busy}>
+                {busy ? "Importing…" : "Start review"}
+                <ArrowRight size={16} />
+              </Button>
+            </form>
+            <div className="box">
+              <h2>Review history</h2>
+              {!repos.length && (
+                <div className="empty">
+                  <BookOpen size={32} />
+                  <h2>No repositories yet</h2>
+                  <p>
+                    Paste a public GitHub URL above to run your first review.
+                  </p>
+                </div>
+              )}
+              {repos.map((r) => (
+                <button
+                  key={r.repository_id}
+                  className="repo"
+                  onClick={() => open(r)}
+                >
+                  <GitBranch size={18} />
+                  <div>
+                    <strong>{r.name}</strong>
+                    <code>
+                      {r.ref} · {r.sha.slice(0, 8)}
+                    </code>
+                  </div>
+                  <span>{r.latest?.state || "Imported"}</span>
+                  <strong>{r.latest?.score ?? "—"}</strong>
+                  <ArrowRight size={16} />
+                </button>
+              ))}
+            </div>
+            <p className="foot">
+              <ShieldCheck size={16} /> Static checks only. No code is sent to
+              Gemini.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="row mb-6">
+              <code>
+                {run?.ref || repo.ref} · {(run?.sha || repo.sha).slice(0, 8)}
+              </code>
+              {runs.length > 0 && (
+                <select
+                  aria-label="Analysis history"
+                  value={run?.run_id ?? ""}
+                  onChange={(e) =>
+                    view(runs.find((r) => r.run_id === e.target.value))
+                  }
+                >
+                  {runs.map((r) => (
+                    <option key={r.run_id} value={r.run_id}>
+                      {date(r.created)} · {r.sha.slice(0, 8)} · {r.state}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+            {active(run) && run && (
+              <div className="box" aria-live="polite">
+                <div className="row">
+                  <h2>{run.stage || "Queueing review"}</h2>
+                  <Button
+                    disabled={busy}
+                    variant="secondary"
+                    onClick={() =>
+                      act(async () => {
+                        await request(
+                          "/runs/" + run.run_id + "/cancel",
+                          "POST",
+                        );
+                      })
+                    }
+                  >
+                    Cancel review
+                  </Button>
+                </div>
+                <progress
+                  max={run.total || 1}
+                  value={run.total ? run.completed : undefined}
+                />
+                <p>
+                  {run.completed || 0} {run.total ? "of " + run.total : ""}{" "}
+                  files · {run.state}
+                </p>
+              </div>
+            )}
+            {run && ["completed", "partial"].includes(run.state) && (
+              <Report id={run.run_id} key={run.run_id} name={repo.name} />
+            )}
+            {run && ["cancelled", "failed"].includes(run.state) && (
+              <div className="box">
+                <h2>{run.stage}</h2>
+                <p>{run.error}</p>
+              </div>
+            )}
+            {remove ? (
+              <div className="box">
+                <p>
+                  Remove this repository and all its reviews from RepoLens?
+                  GitHub stays unchanged.
+                </p>
+                <div className="row">
+                  <Button variant="secondary" onClick={() => confirm(false)}>
+                    Keep repository
+                  </Button>
+                  <Button
+                    variant="danger"
+                    disabled={busy}
+                    onClick={() =>
+                      act(async () => {
+                        await request("/repositories/" + rid, "DELETE");
+                        store((rows) =>
+                          rows.filter((x) => x.repository_id !== rid),
+                        );
+                        open();
+                      })
+                    }
+                  >
+                    Delete reviews
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button variant="ghost" onClick={() => confirm(true)}>
+                <Trash2 size={16} />
+                Remove repository
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

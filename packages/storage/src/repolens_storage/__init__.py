@@ -26,7 +26,7 @@ COLLECTION = "repolens_code_v1"
 
 def database_ready() -> bool:
     with engine.connect() as conn:
-        return conn.scalar(text("SELECT version_num FROM alembic_version")) == "0002"
+        return conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003"
 
 
 def vector_ready(*, initialize: bool = False) -> bool:

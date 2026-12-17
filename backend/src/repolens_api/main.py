@@ -1,11 +1,53 @@
 import logging
+from uuid import uuid4
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from repolens import LANGUAGES
 from repolens_storage import database_ready, vector_ready
+from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException
+
+from repolens_api import auth, web
 
 app = FastAPI(title="RepoLens AI", version="0.1.0")
 logger = logging.getLogger(__name__)
+app.include_router(auth.router)
+app.include_router(web.router)
+
+
+@app.middleware("http")
+async def private(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@app.exception_handler(HTTPException)
+@app.exception_handler(RequestValidationError)
+@app.exception_handler(SQLAlchemyError)
+async def failure(request, exc):
+    status = (
+        exc.status_code
+        if isinstance(exc, HTTPException)
+        else (422 if isinstance(exc, RequestValidationError) else 503)
+    )
+    message = (
+        exc.detail
+        if isinstance(exc, HTTPException)
+        else ("Invalid parameters" if status == 422 else "Database unavailable")
+    )
+    return JSONResponse(
+        dict(
+            code=status,
+            message=message,
+            trace_id=str(uuid4()),
+            retryable=status >= 500 or status == 429,
+        ),
+        status_code=status,
+    )
 
 
 @app.get("/api/v1/health")

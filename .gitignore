@@ -12,3 +12,10 @@ outputs/
 dist/
 build/
 node_modules/
+
+.uv-cache/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+frontend/next-env.d.ts

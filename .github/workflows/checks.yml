@@ -35,7 +35,7 @@ jobs:
           alembic upgrade head
           python -m repolens_storage.init_vectors
           python -m repolens_storage.init_vectors
-          LIVE_TESTS=1 python -m pytest
+          LIVE_TESTS=1 WEB_DB_TESTS=1 python -m pytest
       - name: Build and test isolated static scanners
         run: |
           docker build -t repolens-scanners:1 scanners
@@ -73,5 +73,21 @@ jobs:
           print("Verified public retrieval", len(data["results"]))
           PY
           repolens-search purge "$project" "$revision"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Build web app and exercise the browser flow
+        working-directory: frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          if command -v google-chrome >/dev/null; then
+            export TEST_CHROMIUM="$(command -v google-chrome)"
+          else
+            npx playwright install chromium
+          fi
+          npm test
       - if: always() && hashFiles('.env') != ''
         run: docker compose down -v

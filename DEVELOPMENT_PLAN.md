@@ -1,6 +1,12 @@
 # RepoLens AI | Development plan
 
-**Phase 8 is implemented. Phase 9 is pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 9 is implemented. Release evaluation and deployment checks remain pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 9 checks
+
+- Verify GitHub state and PKCE, session expiry rules, CSRF rejection and owner boundaries through FastAPI. Use simulated identities for automated tests. Live OAuth still requires configured credentials.
+- Exercise import, duplicate submissions, review status, cancellation, degraded scanner coverage, filtering, settings and deletion. Run against SQLite locally and disposable PostgreSQL in CI.
+- Build the frontend and use Playwright for the browser flow and mobile layout. Keep external model calls disabled.
 
 ## Phase 8 checks
 
@@ -75,7 +81,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
 | 7 · Verification (implemented) | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
 | 8 · MCP (implemented) | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
-| 9 · Web | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
+| 9 · Web (implemented) | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
 | 10 · Advanced integrations | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
 | 11 · Evaluation | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
 | 12 · Release | Harden images, verify restoration, load-test worker limits, check licensing, choose open-source license with owner, document deployment and rollback | Fresh-machine installation, recovery drill, CI and live demonstration pass |

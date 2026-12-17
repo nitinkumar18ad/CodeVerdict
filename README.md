@@ -1,6 +1,22 @@
 # RepoLens AI
 
-RepoLens provides local command-line review and a [standalone MCP server](mcp-server/README.md) with 11 read-only tools. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
+RepoLens provides local command-line review and a [standalone MCP server](mcp-server/README.md) with 11 read-only tools. The Next.js dashboard uses FastAPI and a PostgreSQL worker to review public GitHub repositories.
+
+## Run the Phase 9 web app
+
+Complete the Python install, Docker setup and scanner build below. Run `alembic upgrade head` from the project root. Refresh the editable backend install if upgrading from Phase 8.
+
+Register a GitHub OAuth app with homepage `http://127.0.0.1:3000` and callback `http://127.0.0.1:3000/api/v1/auth/github/callback`. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to the root .env. Keep APP_ORIGIN equal to the homepage and use the same host in the browser. Keep secrets out of frontend files. GitHub sign-in uses PKCE and an eight-hour session. The API discards the GitHub token after reading identity.
+
+Start each process in its own terminal from the root with the Python environment active. Use Node 24 for the frontend.
+
+1. Run `python -m uvicorn repolens_api.main:app --host 127.0.0.1 --port 8000 --no-access-log`.
+2. Run `python -m repolens_api.worker`.
+3. Change into `frontend`, then run `npm ci`, `npm run build` and `npm start`.
+
+Open [the dashboard](http://127.0.0.1:3000), sign in and submit a public repository URL. Each review pins a commit and uses the scoring weights saved at queue time. Missing scanner results can yield a partial review. Cancellation takes effect between units of work. Removing a repository deletes your web history and reports for that repository. CLI and MCP data are separate. Web reviews use static checks only and make no Gemini calls.
+
+For browser tests, stop the services on ports 3000 and 8000. In frontend after building, run `npx playwright install chromium` and `npm test`. The suite starts a loopback fixture with simulated GitHub identity, source and scanner results. Set TEST_CHROMIUM to use an installed Chromium browser. Run `python -m pytest tests/test_web.py` from the root for two-owner tests. Set WEB_DB_TESTS=1 only against a disposable migrated PostgreSQL database because the test claims jobs and creates accounts.
 
 ## Phase 7 verification and scoring
 
