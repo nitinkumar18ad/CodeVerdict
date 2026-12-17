@@ -1,6 +1,14 @@
 # RepoLens AI | Development plan
 
-**Phases 1 through 5 are complete. Phase 6 is pending.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phases 1 through 5 are complete. Phase 6 has an offline implementation. Live Gemini verification is deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 6 checks
+
+- [x] Add a single LangGraph reviewer, provider interface, Pydantic decision schema and read-only LangChain search tool.
+- [x] Implement scoped retrieval, evidence lookup, status reporting, local SQLite checkpoints, cancellation, resume and budget reservations.
+- [x] Exercise malformed decisions, invalid evidence IDs, prompt injection, retries, missing credentials, interruption and budget exhaustion with offline test cases.
+- [ ] Live provider smoke test deferred by user choice. Only the local replay and mock HTTP contract are covered. No Gemini accuracy or actual billing results are claimed.
+- Phase 7 remains responsible for validating the substance of each suspected claim and computing scores.
 
 ## Phase 5 checks
 

@@ -9,6 +9,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = ["repolens-engine==0.1.0", "repolens-storage==0.1.0", "fastapi==0.116.1", "uvicorn==0.35.0"]
 
 [project.scripts]
+repolens-review = "repolens_api.review:main"
 repolens-search = "repolens_api.search:main"
 
 [tool.setuptools.packages.find]

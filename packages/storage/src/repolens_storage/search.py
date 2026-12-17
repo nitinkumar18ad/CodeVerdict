@@ -116,6 +116,16 @@ class Index:
                 WHERE scope=:s AND id::text = ANY(:ids)
             """), {"s": self.scope, "ids": ids}).all())
 
+    def location(self, path, line):
+        """Return only an already screened chunk covering this static finding."""
+        with engine.connect() as conn:
+            return conn.scalar(text("""
+                SELECT metadata FROM search_chunks
+                WHERE scope=:s AND path=:p AND first_line<=:line
+                  AND CAST(metadata->>'end_line' AS integer)>=:line
+                ORDER BY first_line DESC LIMIT 1
+            """), {"s": self.scope, "p": path, "line": line})
+
     def dependency(self, path):
         with engine.connect() as conn:
             return conn.execute(text("""

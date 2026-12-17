@@ -2,6 +2,18 @@
 
 Phase 3 adds public GitHub ingestion through the shared engine and local CLI. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
 
+## Phase 6 review workflow
+
+After reinstalling the packages, run the offline tests with `python -m pytest -q tests/test_review.py`. They use scripted responses and a mock HTTP transport. No Gemini key is needed. A live Gemini request has not been tested.
+
+The local entry point is `repolens-review start URL --ref SHA`. It returns the static report by default. Run the scanner setup below first. For a future hybrid review, first index the exact same URL and commit with repolens-search. Each job covers one focus, using a static finding when available. Optional --focus values are reliability, maintainability and testing.
+
+External review requires both GEMINI_API_KEY in the environment and --consent on start or resume. That choice sends selected Gitleaks-screened source excerpts and a review focus to Google Gemini. Secret detection can miss sensitive data. Only use excerpts you have permission to share. Do not commit a key. Missing credentials, an unavailable model or missing retrieval data leave the static report available. The model cannot edit files or publish comments.
+
+The local job ID is printed to stderr after static analysis. Use `repolens-review cancel JOB_ID` or `repolens-review resume JOB_ID --consent` for an interrupted job. Cancellation is cooperative and cannot recall an in-flight request. A resumed job may repeat an interrupted call and reserves its cost again. The local SQLite journal under ~/.repolens holds job data, pending evidence and spend reservations. Terminal jobs clear excerpt buffers. Keep the journal private. It is separate from index purge and is intended for a single trusted local profile.
+
+The graph permits two symbol lookups and four provider attempts including retries. Each reserves 5,000 micro-USD against a $0.02 job and $5 UTC monthly limit per journal. The estimate assumes Gemini 3.1 Flash-Lite standard text rates of $0.25 input and $1.50 output per million tokens. Check [current rates](https://ai.google.dev/gemini-api/docs/pricing) before activation. These conservative local reservations are not a provider billing guarantee. Set provider-side quotas separately. Output records successful token counts and latency. Claims are marked suspected, with server-assigned snapshot ranges. Evidence ID checks do not establish correctness.
+
 ## Search a snapshot
 
 Run local setup below through the migration and Qdrant initialization, including reinstalling the updated packages. Then build the scanner and download the pinned model once. The sample uses an existing public revision so the result is reproducible.

@@ -101,6 +101,8 @@ def test_real_retrieval(monkeypatch):
     other = Index("bob", "demo/repo", "a" * 40, encoder.version)
     revision = Index("alice", "demo/repo", "b" * 40, encoder.version)
     assert idx.replace(chunks, encoder)["embedded"] > 0
+    assert idx.location("accounts.py", 2)["symbol"] == "reset_password"
+    assert not other.location("accounts.py", 2)
     assert idx.replace(chunks, encoder)["embedded"] == 0
     assert revision.replace(chunks, encoder)["embedded"] == 0
     assert not search(other, encoder, "reset password")
