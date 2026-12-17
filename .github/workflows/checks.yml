@@ -1,4 +1,4 @@
-name: Phase 2 checks
+name: RepoLens checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -11,11 +11,11 @@ jobs:
         with:
           fetch-depth: 3
           persist-credentials: false
-      - name: Verify initial history and export commit metadata for offline sync
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Record Phase 2 verification and synchronize development history'
+      - name: Verify commit integrity for offline sync
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git fsck --full
-          for revision in HEAD HEAD~1 HEAD~2; do
+          for revision in HEAD; do
             echo "git-commit-object $(git cat-file commit "$revision" | base64 -w0)"
           done
       - uses: actions/setup-python@v5
@@ -36,5 +36,16 @@ jobs:
           python -m repolens_storage.init_vectors
           python -m repolens_storage.init_vectors
           LIVE_TESTS=1 python -m pytest
+      - name: Public GitHub ingestion smoke test
+        if: github.event_name == 'push'
+        run: |
+          repolens-import https://github.com/pypa/sampleproject > "$RUNNER_TEMP/report.json"
+          python - "$RUNNER_TEMP/report.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1]))
+          assert report["languages"]["python"] >= 1
+          assert any(item.get("symbols") for item in report["files"])
+          print("Verified snapshot", report["sha"], report["languages"])
+          PY
       - if: always()
         run: docker compose down -v

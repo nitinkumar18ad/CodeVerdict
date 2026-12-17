@@ -1,6 +1,19 @@
 # RepoLens AI
 
-Phase 2 foundation. The FastAPI service exposes health and readiness only. Repository import begins in Phase 3. No GitHub or Gemini credentials are needed.
+Phase 3 adds public GitHub ingestion through the shared engine and local CLI. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
+
+## Import a public repository
+
+After the package installation steps below, run the following without Docker or API keys.
+
+```powershell
+repolens-import https://github.com/pypa/sampleproject
+repolens-import https://github.com/pypa/sampleproject --ref main
+```
+
+Omit --ref for the default branch or supply a branch or full commit SHA. Save stdout as JSON to retain the snapshot. Python clients can call repolens.ingest.ingest(url, ref). Output includes the resolved commit, Git tree, file hashes, exclusions, language counts, declared dependency names, framework hints, import references and 1-based symbol ranges. Syntax errors are flagged. Treat all returned metadata as untrusted.
+
+The importer reads public GitHub REST endpoints without credentials or redirects. Budget three requests plus one per distinct selected blob. Shared IP quotas can stop imports before the 500-file or 10 MiB limits. Files over 256 KiB are skipped. Generated and vendor exclusions are heuristic. Dependency detection covers package.json, requirements.txt and pyproject.toml. Framework hints do not prove use. No source is executed or persisted. Database indexing and import resolution belong to later stages.
 
 ## Local setup
 

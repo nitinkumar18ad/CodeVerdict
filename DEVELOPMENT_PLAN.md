@@ -1,6 +1,13 @@
 # RepoLens AI | Development plan
 
-**Phase 2 is complete. Phase 3 is pending.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 2 is complete. Phase 3 implementation is ready for verification.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 3 checks
+
+- [x] Implement public repository imports, immutable tree and blob verification, exclusions and limits.
+- [x] Extract symbols and import references with Tree-sitter and report dependency and framework hints.
+- [x] Add mixed-language, malformed source, integrity, quota, path and size tests.
+- [ ] Verify the full CI suite and import a real public Python repository before Phase 4.
 
 ## Phase 2 checks
 
