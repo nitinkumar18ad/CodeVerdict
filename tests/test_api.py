@@ -25,4 +25,6 @@ def test_unavailable(monkeypatch, caplog):
 
 @pytest.mark.skipif(os.getenv("LIVE_TESTS") != "1", reason="Requires migrated local services")
 def test_live():
-    assert client.get("/api/v1/ready").status_code == 200
+    response = client.get("/api/v1/ready")
+    assert response.status_code == 200
+    assert response.json() == {"engine": True, "postgres": True, "qdrant": True}

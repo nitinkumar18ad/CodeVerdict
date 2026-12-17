@@ -1,6 +1,13 @@
 # RepoLens AI | Development plan
 
-**Phase 11 offline evaluation is complete. Live GitHub App publication is unverified. Phase 12 release checks remain pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 11 offline evaluation is complete. Live GitHub App publication is unverified. Phase 12 pilot tooling is implemented. See the release workflow for current verification status. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 12 pilot checks
+
+- Build non-root API and web images with restricted privileges. Run the worker separately from web processes and verify a restricted database role.
+- Check queue contention, hourly limits, stale-worker recovery and the disposable demo. Restore a separate database, compare report contents and verify vector retrieval and session revocation.
+- Follow the [deployment and rollback guide](release/DEPLOYMENT.md). Review [dependency declarations](release/DEPENDENCIES.md) before distributing artifacts.
+- Keep public hosting and release licensing separate from the pilot. Live OAuth credentials are required for interactive sign-in.
 
 ## Phase 11 checks
 
@@ -97,7 +104,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 9 · Web (implemented) | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
 | 10 · Advanced integrations (implemented) | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |
 | 11 · Evaluation (offline complete) | Run frozen comparative suite, review failure clusters, publish metrics and evaluate optional redacted Langfuse tracing | Reproducible results with raw counts, token costs and limitations |
-| 12 · Release | Harden images, verify restoration, load-test worker limits, check licensing, choose open-source license with owner, document deployment and rollback | Fresh-machine installation, recovery drill, CI and live demonstration pass |
+| 12 · Release (pilot) | Harden images, verify restoration, load-test worker limits, check licensing, choose open-source license with owner, document deployment and rollback | Fresh-machine installation, recovery drill, CI and live demonstration pass |
 
 Phase 10 is outside the MVP. Run Phase 11 evaluation and the essential Phase 12 release checks immediately after Phase 9 for the first release. Repeat them after advanced integrations.
 

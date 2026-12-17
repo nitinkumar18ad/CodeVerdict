@@ -2,6 +2,10 @@
 
 RepoLens provides local command-line review and a [standalone MCP server](mcp-server/README.md) with 11 read-only tools. The Next.js dashboard uses FastAPI and a PostgreSQL worker to review public GitHub repositories.
 
+## Phase 12 pilot release
+
+Use the [deployment and rollback guide](release/DEPLOYMENT.md) for the loopback pilot with restricted API and web containers, a host worker and isolated restoration. See the [dependency review](release/DEPENDENCIES.md) before distributing builds. The GitHub Actions workflow exercises a disposable installation, queue contention, a pinned public review and recovery. This profile leaves external model calls and PR posting disabled.
+
 ## Phase 11 evaluation
 
 [Read the comparison](evaluations/RESULTS.md), [inspect the raw counts](evaluations/results.json) or [reproduce the run](evaluations/README.md). Static review matched 8 of 13 labels in the 19-case suite. Both scripted hybrid variants increased recall and produced duplicate findings. Static remains the default. Gemini was offline.
@@ -137,7 +141,7 @@ The importer reads public GitHub REST endpoints without credentials or redirects
 
 ## Local setup
 
-Use Python 3.13 and Docker Compose with Linux containers. Run from the project root in PowerShell. Python 3.13.3 and Compose 5.1.0 were used for offline checks. Node 24.14.0 is reserved for the later frontend.
+Use Python 3.13 and Docker Compose with Linux containers. Run from the project root in PowerShell. Python 3.13.3 and Compose 5.1.0 were used for offline checks. Use Node 24.14.0 for the frontend.
 
 ```powershell
 python -m venv .venv

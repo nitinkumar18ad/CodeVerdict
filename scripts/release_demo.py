@@ -36,7 +36,11 @@ def demonstrate():
         page = client.get("/").raise_for_status()
         assert "Know what to fix" in page.text and page.headers["x-frame-options"] == "DENY"
         assert client.get("/api/v1/repositories").status_code == 401
-        assert client.get("/api/v1/ready").raise_for_status().json()["status"] == "ok"
+        assert client.get("/api/v1/ready").raise_for_status().json() == {
+            "engine": True,
+            "postgres": True,
+            "qdrant": True,
+        }
         client.cookies.set(COOKIE, token)
         session = client.get("/api/v1/auth/session").raise_for_status().json()
         assert session["login"] == "demo"
