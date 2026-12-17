@@ -67,14 +67,14 @@ class Index:
                 WHERE owner_key=:owner AND cache_key = ANY(:keys)
             """), {"owner": self.owner, "keys": list(texts)}).all())
         missing = sorted(texts.keys() - cache.keys())
-        for group in batched(missing, 16):
+        for group in batched(missing, 16, strict=False):
             values = encoder.encode([texts[key] for key in group])
             cache.update(zip(group, values, strict=True))
         with engine.begin() as conn:
             self._lock(conn)
             old = conn.scalars(text("DELETE FROM search_chunks WHERE scope=:s RETURNING id"),
                                {"s": self.scope}).all()
-            for batch in batched(rows, 64):
+            for batch in batched(rows, 64, strict=False):
                 points = []
                 for row in batch:
                     row["vector"] = cache[row["key"]]
@@ -88,7 +88,7 @@ class Index:
                             to_tsvector('simple', :content),:vector)
                 """), list(batch))
                 qdrant("?wait=true", {"points": points})
-        for batch in batched(old, 256):
+        for batch in batched(old, 256, strict=False):
             qdrant("/delete?wait=true", {"points": [str(uid) for uid in batch]})
         return {"chunks": len(rows), "embedded": len(missing), "reused": len(rows) - len(missing)}
 

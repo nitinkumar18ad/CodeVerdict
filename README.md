@@ -2,6 +2,33 @@
 
 Phase 3 adds public GitHub ingestion through the shared engine and local CLI. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
 
+## Search a snapshot
+
+Run local setup below through the migration and Qdrant initialization, including reinstalling the updated packages. Then build the scanner and download the pinned model once. The sample uses an existing public revision so the result is reproducible.
+
+```powershell
+docker build -t repolens-scanners:1 scanners
+repolens-search setup
+$url = "https://github.com/pypa/sampleproject"
+$sha = "621e4974ca25ce531773def586ba3ed8e736b3fc"
+repolens-search index $url --ref $sha
+repolens-search search $url $sha "sample function"
+repolens-search search $url $sha "sample" --mode lexical
+repolens-search search $url $sha "sample" --mode semantic
+repolens-search purge $url $sha
+```
+
+The CLI uses a single trusted local profile. Indexing requires access to GitHub. Setup downloads the tokenizer and ONNX weights of sentence-transformers/all-MiniLM-L6-v2 at revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 under ~/.cache/repolens or REPOLENS_MODELS. Queries and source stay local. No Gemini key is needed. Keep local database volumes private. PostgreSQL retains selected excerpts until purge. Purge can be retried if Qdrant was offline.
+
+### What gets indexed
+
+- The importer checks blob identity. Gitleaks scans eligible source before embedding. A scanner failure aborts indexing. Any hit excludes that file. Detection is heuristic and can miss sensitive text.
+- Tree-sitter declaration ranges define windows with parent symbol names, up to 40 lines and 256 model tokens. Files with syntax errors or oversized lines are reported and skipped.
+- Python module imports and relative JavaScript and TypeScript imports resolve against indexed paths. Dynamic resolution, package aliases and type analysis are outside this baseline.
+- Model inference uses CPU mean pooling, attention masking and unit normalization. Cache reuse is scoped to owner, model revision, chunk format and content. Reindexing refreshes the whole snapshot while reusing unchanged embeddings.
+- PostgreSQL full-text search and Qdrant cosine search each return at most 32 candidates. Reciprocal rank fusion adds 1/(60 + rank) per list. Hybrid mode adds a single hop of imported context. Results include the repository, SHA, paths, symbol names and inclusive line numbers. The default limit is eight excerpts and 1,200 excerpt tokens.
+- To repeat the benchmark with services up and the scanner image and model installed, set $env:RETRIEVAL_TESTS="1" and run python -m pytest -s tests/test_retrieval.py. The eight queries test file hits in the first five results on a small synthetic repository.
+
 ## Run Phase 4 static checks
 
 Install the updated engine as described below. With Linux containers enabled, build the trusted scanner image from this checkout and run the CLI on an authorized public repository.
@@ -62,7 +89,7 @@ python -m uvicorn repolens_api.main:app --host 127.0.0.1 --port 8000
 
 If activation is unavailable, use the executables under .venv/Scripts directly. The configuration script creates a random password once. Keep .env private and preserve it alongside the local database volume. PostgreSQL binds to localhost port 55432 and Qdrant to 56333. Override ports in .env before starting services. Use only on a trusted development machine. Qdrant has no authentication in this local profile.
 
-GET /api/v1/health returns the process version. GET /api/v1/ready returns 503 unless the engine, migration revision and vector configuration are ready. The initial collection uses 384-dimensional cosine vectors as a provisional local embedding contract. Initialization refuses incompatible settings. No embedding model has been selected.
+GET /api/v1/health returns the process version. GET /api/v1/ready returns 503 unless the engine, migration revision and vector configuration are ready. The initial collection uses 384-dimensional cosine vectors for MiniLM. Initialization refuses incompatible settings.
 
 Stop with docker compose down to keep data. The CI workflow also runs alembic downgrade base on a disposable database and upgrades again. Downgrading removes the users table. Never run that check against data you need.
 

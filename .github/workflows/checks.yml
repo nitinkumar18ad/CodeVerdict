@@ -58,5 +58,5 @@ jobs:
           assert any(item.get("symbols") for item in report["files"])
           print("Verified snapshot", report["sha"], report["languages"])
           PY
-      - if: always()
+      - if: always() && hashFiles('.env') != ''
         run: docker compose down -v
