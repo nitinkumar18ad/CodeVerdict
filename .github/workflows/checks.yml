@@ -58,5 +58,18 @@ jobs:
           assert any(item.get("symbols") for item in report["files"])
           print("Verified snapshot", report["sha"], report["languages"])
           PY
+      - name: Index, query and purge a pinned public revision
+        run: |
+          project=https://github.com/pypa/sampleproject
+          revision=621e4974ca25ce531773def586ba3ed8e736b3fc
+          repolens-search index "$project" --ref "$revision"
+          repolens-search search "$project" "$revision" "sample function" > "$RUNNER_TEMP/hits.json"
+          python - "$RUNNER_TEMP/hits.json" "$revision" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          assert data["sha"] == sys.argv[2] and data["results"]
+          print("Verified public retrieval", len(data["results"]))
+          PY
+          repolens-search purge "$project" "$revision"
       - if: always() && hashFiles('.env') != ''
         run: docker compose down -v

@@ -1,6 +1,14 @@
 # RepoLens AI | Development plan
 
-**Phase 2 is complete. Phase 3 is complete. Phase 4 implementation is complete. Phase 5 is pending.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phases 1 through 5 are complete. Phase 6 is pending.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 5 checks
+
+- [x] Bound Tree-sitter windows by symbol, lines and tokenizer size. Reject failed scans and omit flagged files.
+- [x] Run local 384-dimensional MiniLM embeddings and reuse content within an owner scope.
+- [x] Combine PostgreSQL full-text and Qdrant cosine rankings with reciprocal rank fusion. Include one import hop and source ranges.
+- [x] Test isolated owners, revisions, evidence, cache reuse and purge retries against live services.
+- [x] [Run 49972860112](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49972860112) measured 5/8 lexical, 8/8 semantic and 8/8 hybrid file hits at rank five. This synthetic smoke benchmark cannot establish production accuracy or distinguish semantic from hybrid quality. Repeat with held-out real projects during evaluation.
 
 ## Phase 4 checks
 
@@ -39,7 +47,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 2 · Initialization (complete) | Check official compatibility matrices, select stable Python and Node versions, lock dependencies, create shared package, FastAPI health route, PostgreSQL migration, Qdrant collection, Compose profile, env template, lint and CI | Clean install, health checks, migration up/down and package import tests pass |
 | 3 · Ingestion (complete) | Validate GitHub URL, pin SHA, enforce limits, classify files, parse symbols and imports, record exclusions | Fixture trees for all languages, moving branch, invalid paths, rate limits and truncated trees pass |
 | 4 · Static baseline (implemented) | Isolate trusted scanners, implement redaction, normalize results, map complexity rules, deduplicate and record coverage | Local command produces real findings on labeled fixtures and reports missing tools without false passes |
-| 5 · Retrieval | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
+| 5 · Retrieval (complete) | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
 | 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
 | 7 · Verification | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
 | 8 · MCP | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
