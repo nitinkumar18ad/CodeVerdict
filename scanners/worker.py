@@ -15,8 +15,11 @@ def execute(command, source):
 
 def secrets(source):
     path = Path("/tmp/report.json")
-    execute(["gitleaks", "stdin", "--no-banner", "--redact=100", "--exit-code=0",
-             "--report-format=json", "--report-path=" + str(path)], source)
+    folder = Path("/tmp/scan")
+    folder.mkdir(mode=0o700)
+    (folder / "input.txt").write_bytes(source)
+    execute(["gitleaks", "dir", "--no-banner", "--redact=100", "--exit-code=0",
+             "--report-format=json", "--report-path=" + str(path), str(folder)], b"")
     return [["secret", row["StartLine"], row["EndLine"], None]
             for row in json.loads(path.read_bytes())]
 

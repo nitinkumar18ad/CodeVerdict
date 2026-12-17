@@ -91,6 +91,7 @@ def test_secret_redaction():
     assert canary not in json.dumps(report)
     assert report["status"] == "complete", report["checks"]
     assert report["findings"][0]["category"] == "security"
+    assert report["findings"][0]["start_line"] == 1
 
 
 def test_missing_source_is_incomplete():
