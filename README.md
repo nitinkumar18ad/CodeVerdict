@@ -1,6 +1,6 @@
 # RepoLens AI
 
-Phase 2 development scaffold. The FastAPI service exposes health and readiness only. Repository import begins in Phase 3. No GitHub or Gemini credentials are needed.
+Phase 2 foundation. The FastAPI service exposes health and readiness only. Repository import begins in Phase 3. No GitHub or Gemini credentials are needed.
 
 ## Local setup
 
@@ -31,6 +31,6 @@ Stop with docker compose down to keep data. The CI workflow also runs alembic do
 
 ## Verification status
 
-The three Python packages built and installed locally without their third-party dependencies. Python compilation, the installed engine test and docker compose config -q passed. The pins in requirements.lock are manually selected, pending resolver verification. Network restrictions prevented installing external packages and Docker was offline. CI is configured but has not run. Verify dependency compatibility and review version advisories before deployment.
+[Phase 2 CI](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49969588987) passed on Ubuntu with Python 3.13 at commit 60f0214. The pinned dependencies installed, pip check and Ruff passed, and both Compose services became healthy. The migration upgrade, downgrade and second upgrade succeeded. Repeated vector initialization succeeded and all four tests passed with live services. This verifies the development setup on Linux. Windows service startup remains untested locally.
 
 See [development plan](DEVELOPMENT_PLAN.md), [design](ARCHITECTURE.md) and [requirements](PROJECT_SPEC.md).

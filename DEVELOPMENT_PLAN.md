@@ -1,13 +1,13 @@
 # RepoLens AI | Development plan
 
-**Phase 2 is in progress.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 2 is complete. Phase 3 is pending.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
 
 ## Phase 2 checks
 
 - [x] Created package layouts, dependency pins, FastAPI probes, local configuration, Compose, migration, vector initializer and CI.
 - [x] Built and installed three local packages without external dependencies. Engine tests, syntax compilation and Compose configuration validation passed.
-- [ ] Resolve and verify external pins, run Ruff and API tests. PyPI access was blocked locally.
-- [ ] Run PostgreSQL migration round trip and Qdrant initialization twice, then test readiness. Docker engine was unavailable. See README.md for commands.
+- [x] Installed pinned dependencies and passed pip check, Ruff and API tests on GitHub Actions.
+- [x] Verified PostgreSQL migration round trip, repeated Qdrant initialization and service readiness. All four live-suite tests passed in [run 49969588987](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49969588987). Local Windows Docker execution remains unverified.
 
 ## Phase 1 checklist
 
@@ -20,9 +20,9 @@
 
 Each phase starts after its dependencies pass. Update this file and the README with commands, tested versions, limitations and results at each milestone. Keep the engine runnable before starting UI work.
 
-| Phase | Pending work in order | Evidence to advance |
+| Phase | Work in order | Evidence to advance |
 |---|---|---|
-| 2 · Initialization | Check official compatibility matrices, select stable Python and Node versions, lock dependencies, create shared package, FastAPI health route, PostgreSQL migration, Qdrant collection, Compose profile, env template, lint and CI | Clean install, health checks, migration up/down and package import tests pass |
+| 2 · Initialization (complete) | Check official compatibility matrices, select stable Python and Node versions, lock dependencies, create shared package, FastAPI health route, PostgreSQL migration, Qdrant collection, Compose profile, env template, lint and CI | Clean install, health checks, migration up/down and package import tests pass |
 | 3 · Ingestion | Validate GitHub URL, pin SHA, enforce limits, classify files, parse symbols and imports, record exclusions | Fixture trees for all languages, moving branch, invalid paths, rate limits and truncated trees pass |
 | 4 · Static baseline | Isolate trusted scanners, implement redaction, normalize results, map complexity rules, deduplicate and record coverage | Local command produces real findings on labeled fixtures and reports missing tools without false passes |
 | 5 · Retrieval | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
