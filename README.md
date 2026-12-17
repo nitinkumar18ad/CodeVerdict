@@ -44,6 +44,8 @@ Stop with docker compose down to keep data. The CI workflow also runs alembic do
 
 ## Verification status
 
+[Phase 3 CI](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49970603572) verified the importer against pypa/sampleproject at 621e4974ca25ce531773def586ba3ed8e736b3fc. The CLI reported five Python files. Fixtures exercise JS, JSX, TS and TSX as well as Python. Run python -m pytest tests/test_ingest.py for network-free checks after installing dependencies.
+
 [Phase 2 CI](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49969588987) passed on Ubuntu with Python 3.13 at commit 60f0214. The pinned dependencies installed, pip check and Ruff passed, and both Compose services became healthy. The migration upgrade, downgrade and second upgrade succeeded. Repeated vector initialization succeeded and all four tests passed with live services. This verifies the development setup on Linux. Windows service startup remains untested locally.
 
 See [development plan](DEVELOPMENT_PLAN.md), [design](ARCHITECTURE.md) and [requirements](PROJECT_SPEC.md).

@@ -103,8 +103,11 @@ def ingest(url: str, ref: str | None = None, *, transport=None) -> dict:
         if meta["private"] or meta.get("visibility", "public") != "public":
             raise ImportFailure("Only public repositories are supported")
         revision = ref or meta["default_branch"]
+        validate(url, revision)
         commit = request(client, repo + "/commits/" + quote(revision, safe=""))
         sha = digest(commit["sha"])
+        if re.fullmatch("[0-9a-fA-F]{40}", revision) and sha != revision.lower():
+            raise ImportFailure("Commit does not match requested SHA")
         tree = digest(commit["commit"]["tree"]["sha"])
         inventory = request(client, f"{repo}/git/trees/{tree}?recursive=1")
         if inventory["truncated"] or inventory["sha"] != tree:

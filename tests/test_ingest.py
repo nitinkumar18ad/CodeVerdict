@@ -117,3 +117,47 @@ def test_budget_before_download(monkeypatch, limit):
 def test_traversal():
     with pytest.raises(ImportFailure):
         ingest(URL, transport=fixture({"../x.py": b""})[0])
+
+
+def test_commit_pinning_and_branch_movement():
+    original, calls = fixture({"app.py": b"def run(): pass"})
+    revisions = iter([SHA, "c" * 40])
+
+    def changing(request):
+        response = original.handle_request(request)
+        if request.url.path.endswith("/commits/main"):
+            payload = response.json()
+            payload["sha"] = next(revisions)
+            return httpx.Response(200, json=payload)
+        return response
+
+    transport = httpx.MockTransport(changing)
+    first = ingest(URL, transport=transport)
+    second = ingest(URL, transport=transport)
+    assert first["sha"] == SHA and second["sha"] == "c" * 40
+    assert ingest(URL, SHA, transport=transport)["sha"] == SHA
+    assert calls.count("/commits/main") == 2
+    assert calls.count("/git/trees/" + TREE) == 3
+
+
+def test_wrong_commit_rejected():
+    transport, calls = fixture({"x.py": b""})
+    with pytest.raises(ImportFailure, match="requested SHA"):
+        ingest(URL, "f" * 40, transport=transport)
+    assert len(calls) == 2
+
+
+def test_private_repo_rejected_before_tree():
+    def private(request):
+        assert request.url.path == "/repos/demo/project"
+        return httpx.Response(200, json={"private": True})
+
+    with pytest.raises(ImportFailure, match="public"):
+        ingest(URL, transport=httpx.MockTransport(private))
+
+
+def test_bad_manifest_does_not_drop_source():
+    transport, _ = fixture({"package.json": b"{", "main.ts": b"export const f = () => 1"})
+    manifest, code = ingest(URL, transport=transport)["files"]
+    assert manifest["exclusion"] == "invalid manifest"
+    assert code["symbols"][0]["name"] == "f"

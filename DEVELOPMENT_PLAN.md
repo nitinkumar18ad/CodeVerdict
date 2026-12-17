@@ -1,13 +1,13 @@
 # RepoLens AI | Development plan
 
-**Phase 2 is complete. Phase 3 implementation is ready for verification.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 2 is complete. Phase 3 is complete. Phase 4 is pending.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
 
 ## Phase 3 checks
 
 - [x] Implement public repository imports, immutable tree and blob verification, exclusions and limits.
 - [x] Extract symbols and import references with Tree-sitter and report dependency and framework hints.
 - [x] Add mixed-language, malformed source, integrity, quota, path and size tests.
-- [ ] Verify the full CI suite and import a real public Python repository before Phase 4.
+- [x] Passed 23 tests and imported five Python files from pypa/sampleproject at 621e4974 in [CI run 49970603572](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49970603572).
 
 ## Phase 2 checks
 
@@ -30,7 +30,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | Phase | Work in order | Evidence to advance |
 |---|---|---|
 | 2 · Initialization (complete) | Check official compatibility matrices, select stable Python and Node versions, lock dependencies, create shared package, FastAPI health route, PostgreSQL migration, Qdrant collection, Compose profile, env template, lint and CI | Clean install, health checks, migration up/down and package import tests pass |
-| 3 · Ingestion | Validate GitHub URL, pin SHA, enforce limits, classify files, parse symbols and imports, record exclusions | Fixture trees for all languages, moving branch, invalid paths, rate limits and truncated trees pass |
+| 3 · Ingestion (complete) | Validate GitHub URL, pin SHA, enforce limits, classify files, parse symbols and imports, record exclusions | Fixture trees for all languages, moving branch, invalid paths, rate limits and truncated trees pass |
 | 4 · Static baseline | Isolate trusted scanners, implement redaction, normalize results, map complexity rules, deduplicate and record coverage | Local command produces real findings on labeled fixtures and reports missing tools without false passes |
 | 5 · Retrieval | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
 | 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
