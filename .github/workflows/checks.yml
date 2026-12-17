@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,5 +91,27 @@ jobs:
             npx playwright install chromium
           fi
           npm test
+      - name: Exercise worker limits and inspect dependency licenses
+        run: |
+          python scripts/licenses.py
+          RELEASE_DRILL=1 python -m pytest -s tests/test_release.py
+      - name: Start isolated pilot, review public code and restore a separate database
+        env:
+          RELEASE_DRILL: "1"
+          RELEASE_TAG: ${{ github.sha }}
+        run: |
+          python scripts/runtime_role.py
+          compose() { docker compose -f docker-compose.yml -f release.compose.yml "$@"; }
+          compose config --quiet
+          compose build api web
+          compose up -d --wait --wait-timeout 150
+          for name in api web; do
+            id=$(compose ps -q "$name")
+            test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$id")" = true
+            test "$(docker exec "$id" id -u)" != 0
+          done
+          python -m scripts.release_demo
+      - if: failure() && hashFiles('.env') != ''
+        run: docker compose -f docker-compose.yml -f release.compose.yml logs --tail 40 api web
       - if: always() && hashFiles('.env') != ''
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f release.compose.yml down -v

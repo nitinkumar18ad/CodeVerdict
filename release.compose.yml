@@ -1,0 +1,63 @@
+x-runtime: &runtime
+  read_only: true
+  init: true
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,noexec,size=64m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  mem_limit: 768m
+  cpus: 1.0
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "5m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: release/api.Dockerfile
+    image: repolens-api:${RELEASE_TAG:-pilot}
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: repolens_app
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Run python scripts/configure.py}
+      POSTGRES_DB: ${POSTGRES_DB:-repolens}
+      QDRANT_HOST: qdrant
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-repolens_code_v1}
+      QDRANT_PORT: "6333"
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:3000}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      REPOLENS_RELEASE: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/opt/env/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready',timeout=5)"]
+      interval: 10s
+      timeout: 7s
+      retries: 10
+  web:
+    <<: *runtime
+    image: repolens-web:${RELEASE_TAG:-pilot}
+    build:
+      context: .
+      dockerfile: release/web.Dockerfile
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 8

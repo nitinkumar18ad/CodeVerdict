@@ -1,4 +1,5 @@
 import logging
+import os
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
@@ -11,7 +12,12 @@ from starlette.exceptions import HTTPException
 
 from repolens_api import auth, github_app, web
 
-app = FastAPI(title="RepoLens AI", version="0.1.0")
+release = os.getenv("REPOLENS_RELEASE") == "1"
+if release and not (auth.SECURE or auth.ORIGIN == "http://127.0.0.1:3000"):
+    raise RuntimeError("Use HTTPS or the loopback pilot origin")
+app = FastAPI(
+    title="RepoLens AI", version="0.1.0", openapi_url=None if release else "/openapi.json"
+)
 logger = logging.getLogger(__name__)
 app.include_router(auth.router)
 app.include_router(web.router)
@@ -23,6 +29,8 @@ async def private(request: Request, call_next):
     response = await call_next(request)
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
     return response
 
 

@@ -7,21 +7,24 @@ import httpx
 from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine, text
 
-load_dotenv(Path.cwd() / ".env")
+if os.getenv("PYTHON_DOTENV_DISABLED") != "1":
+    load_dotenv(Path.cwd() / ".env")
 engine = create_engine(
     URL.create(
         "postgresql+psycopg",
-        username="repolens",
+        username=os.getenv("POSTGRES_USER", "repolens"),
         password=os.getenv("POSTGRES_PASSWORD"),
-        host="127.0.0.1",
+        host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
         port=int(os.getenv("POSTGRES_PORT", "55432")),
-        database="repolens",
+        database=os.getenv("POSTGRES_DB", "repolens"),
     ),
     connect_args={"connect_timeout": 3, "options": "-c statement_timeout=3000"},
     pool_timeout=3,
     pool_pre_ping=True,
 )
-COLLECTION = "repolens_code_v1"
+COLLECTION = os.getenv("QDRANT_COLLECTION", "repolens_code_v1")
+if not COLLECTION.replace("_", "").isalnum():
+    raise ValueError("Invalid collection name")
 
 
 def database_ready() -> bool:
@@ -31,7 +34,7 @@ def database_ready() -> bool:
 
 def vector_ready(*, initialize: bool = False) -> bool:
     port = int(os.getenv("QDRANT_PORT", "56333"))
-    url = f"http://127.0.0.1:{port}/collections/{COLLECTION}"
+    url = f"http://{os.getenv('QDRANT_HOST', '127.0.0.1')}:{port}/collections/{COLLECTION}"
     expected = {"size": 384, "distance": "Cosine"}
     with httpx.Client(timeout=3, trust_env=False) as client:
         response = client.get(url)

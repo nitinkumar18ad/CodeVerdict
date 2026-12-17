@@ -9,6 +9,10 @@ __pycache__/
 .pytest_cache/
 work/
 outputs/
+backups/
+*.dump
+*.pem
+*.key
 dist/
 build/
 node_modules/
