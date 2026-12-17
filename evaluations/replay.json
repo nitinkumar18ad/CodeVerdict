@@ -1,0 +1,57 @@
+[
+  {
+    "marker": "price + fee",
+    "rule": "undefined",
+    "description": "Fee is undefined",
+    "fix": "Define the fee parameter."
+  },
+  {
+    "marker": "return missing",
+    "rule": "undefined",
+    "description": "The quote refers to an undefined name",
+    "fix": "Supply the missing value."
+  },
+  {
+    "marker": "debugger;",
+    "rule": "debugger",
+    "description": "Debugging breakpoint in shipped code",
+    "fix": "Remove the breakpoint."
+  },
+  {
+    "marker": "sum(items) / len(items)",
+    "rule": "empty-mean",
+    "description": "Empty input can cause division by zero",
+    "fix": "Handle empty inputs first."
+  },
+  {
+    "marker": "right: list",
+    "rule": "nested-membership",
+    "description": "Repeated list lookups can be quadratic",
+    "fix": "Build a set before repeated lookups."
+  },
+  {
+    "marker": "reading() or 0",
+    "rule": "missing-data",
+    "description": "Missing readings are classified as safe",
+    "fix": "Return unknown for a missing reading.",
+    "requires": "return None"
+  },
+  {
+    "marker": "value || 10",
+    "rule": "zero-default",
+    "description": "An explicit zero is replaced by ten",
+    "fix": "Use nullish coalescing."
+  },
+  {
+    "marker": "if action == \"\"",
+    "rule": "upsert-method",
+    "description": "A query string changes the upsert verb to POST",
+    "fix": "Compare only the path portion."
+  },
+  {
+    "marker": "'limit': 3, 'limit': 4",
+    "rule": "duplicate-key",
+    "description": "The second limit overwrites the first",
+    "fix": "Keep one limit."
+  }
+]

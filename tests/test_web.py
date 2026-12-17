@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from repolens_api import auth, main, web, worker
+from repolens_mcp.session import Session
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.pool import StaticPool
 
@@ -123,6 +124,20 @@ def test_two_owners(live, monkeypatch):
     assert worker.work(load, scanner)
     assert a.get(status).json()["state"] == "completed"
     assert a.get(status + "/report").json()["quality"]["gate"] == "pass"
+
+    def mcp_snapshot(*args, **kwargs):
+        return dict(load(*args, **kwargs), repository="owner/demo")
+
+    session = Session("owner/demo", loader=mcp_snapshot, runner=scanner)
+    try:
+        handle = session.resolve(body["url"], SHA).handle
+        result = session.start(handle).future.result(timeout=10)
+        quality = a.get(status + "/report").json()["quality"]
+        quality.pop("rules")
+        assert quality == result["quality"]
+        assert a.get(status + "/findings").json()["items"] == result["findings"]
+    finally:
+        session.close()
     assert a.get(repos).json()["items"][0]["latest"]["score"] is not None
     assert a.get(status + "/findings?severity=high").json()["total"] == 0
     issue = a.get(status + "/findings?q=unused").json()["items"][0]
