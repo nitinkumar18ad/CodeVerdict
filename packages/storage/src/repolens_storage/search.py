@@ -19,7 +19,7 @@ def fingerprint(*parts):
 def qdrant(action, body):
     port = int(os.getenv("QDRANT_PORT", "56333"))
     base = f"http://127.0.0.1:{port}/collections/{COLLECTION}/points"
-    method = "PUT" if action == "" else "POST"
+    method = "PUT" if action.partition("?")[0] == "" else "POST"
     response = httpx.request(method, base + action, json=body, timeout=20, trust_env=False)
     response.raise_for_status()
     return response.json()["result"]

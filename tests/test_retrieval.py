@@ -14,6 +14,28 @@ def entry(path, source):
     return dict(path=path, sha256=hashlib.sha256(source).hexdigest(), **parse(path, source))
 
 
+def test_qdrant_methods(monkeypatch):
+    from repolens_storage.search import qdrant
+
+    calls = []
+
+    class Reply:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"result": {}}
+
+    def record(method, url, **kwargs):
+        calls.append(method)
+        return Reply()
+
+    monkeypatch.setattr("repolens_storage.search.httpx.request", record)
+    for action in ("?wait=true", "/query", "/delete?wait=true"):
+        qdrant(action, {})
+    assert calls == ["PUT", "POST", "POST"]
+
+
 def test_windows_reassemble():
     code = "class Cart:\n    def total(self):\n" + "        n = 1\n" * 70
     chunks = list(windows(entry("a.py", code.encode()), code, len))
