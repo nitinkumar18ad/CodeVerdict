@@ -69,6 +69,9 @@ def test_python_scanners():
     assert report["status"] == "complete", report["checks"]
     assert {f["rule"] for f in report["findings"]} == {"unused-import", "complexity"}
     assert report["metrics"][0]["complexity"] == 12
+    assert report["quality"]["gate"] == "pass"
+    assert report["quality"]["categories"]["maintainability"]["score"] == 95
+    assert report["quality"]["categories"]["readability"]["score"] == 99
 
 
 @LIVE
@@ -91,6 +94,8 @@ def test_secret_redaction():
     assert canary not in json.dumps(report)
     assert report["status"] == "complete", report["checks"]
     assert report["findings"][0]["category"] == "security"
+    assert report["quality"]["gate"] == "indeterminate"
+    assert report["findings"][0]["status"] == "suspected"
     assert report["findings"][0]["start_line"] == 1
 
 

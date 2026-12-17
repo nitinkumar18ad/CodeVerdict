@@ -2,6 +2,27 @@
 
 Phase 3 adds public GitHub ingestion through the shared engine and local CLI. FastAPI exposes health and readiness only. Authenticated web import is scheduled for Phase 9.
 
+## Phase 7 verification and scoring
+
+After the local install and scanner build below, use an authorized public repository.
+
+```powershell
+repolens-review start https://github.com/OWNER/REPOSITORY --ref main --format text
+repolens-review start https://github.com/OWNER/REPOSITORY --ref main --weights weights.json
+```
+
+The default JSON report contains static.quality with the overall score, measured weight, gate reasons, per-category lines and penalties. Supply an optional JSON object with all eight nonnegative integer weights totaling 100. The defaults are shown below.
+
+```json
+{"security":20,"reliability":20,"maintainability":15,"performance":15,"architecture":10,"readability":10,"testing":5,"documentation":5}
+```
+
+Policy v1 uses the [scoring formula](PROJECT_SPEC.md). It counts a verified lint observation once per revision, file, rule and starting line. A complexity alert requires a measurement above 10. A scanner match confirms that specific rule, without proving downstream impact. Security currently measures Gitleaks coverage only. Potential credentials are suspected pending independent review. A confirmed critical security finding supplied to the engine fails the gate even with zero security weight. The current scanner does not automatically confirm a critical vulnerability.
+
+Performance, architecture, testing and documentation remain unknown until applicable metrics exist. Readability coverage is Python-only. A fully checked Python snapshot can therefore measure at most 65% of the default weight. Missing checks, unresolved secret alerts and incomplete hybrid reviews prevent a pass. JSON null means unknown. Exit codes for repolens-review are 0 for pass, 1 for command failure, 2 for indeterminate or invalid arguments and 3 for a failed gate.
+
+Hybrid reviews re-fetch the referenced public blobs and verify their SHA-256 digest, inclusive line ranges and exact text before sending context. A failed check leaves the static report available. Model interpretations remain suspected and never affect scores. No source text is printed as static evidence.
+
 ## Phase 6 review workflow
 
 After reinstalling the packages, run the offline tests with `python -m pytest -q tests/test_review.py`. They use scripted responses and a mock HTTP transport. No Gemini key is needed. A live Gemini request has not been tested.

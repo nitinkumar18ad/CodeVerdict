@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from repolens.ingest import ingest
+from repolens.verification import finalize
 
 IMAGE = "repolens-scanners:1"
 VERSIONS = {"ruff": "0.13.0", "radon": "6.0.1", "eslint": "9.35.0", "gitleaks": "8.24.3"}
@@ -158,9 +159,10 @@ def analyze(snapshot: dict, sources: dict[str, bytes], runner=sandbox) -> dict:
     excluded = [{"path": f["path"], "reason": f["exclusion"]} for f in snapshot["files"]
                 if f.get("exclusion")]
     status = "partial" if failed else "complete" if coverage else "empty"
-    return {"sha": revision, "status": status, "missing_sources": missing,
+    report = {"sha": revision, "status": status, "missing_sources": missing,
             "versions": VERSIONS, "checks": coverage, "exclusions": excluded,
             "metrics": metrics, "findings": [f.model_dump(mode="json") for f in findings.values()]}
+    return finalize(report, snapshot, sources)
 
 
 def review(url: str, ref: str | None = None) -> dict:

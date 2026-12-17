@@ -1,6 +1,13 @@
 # RepoLens AI | Development plan
 
-**Phases 1 through 5 are complete. Phase 6 has an offline implementation. Live Gemini verification is deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 7 is implemented. Phase 8 is pending. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+
+## Phase 7 checks
+
+- [x] Validate immutable evidence and ranges, reject contradictory measurements and keep unsupported model interpretations out of scores.
+- [x] Apply versioned, configurable severity deductions with exact arithmetic, measured-weight coverage and critical gate precedence.
+- [x] Produce JSON and text reports and test citation integrity, duplicate penalties, incomplete scans and the 96.3 example.
+- Independent security adjudication is external to the current scanner set. No automatic critical escalation is inferred from suspected secrets.
 
 ## Phase 6 checks
 
@@ -8,7 +15,7 @@
 - [x] Implement scoped retrieval, evidence lookup, status reporting, local SQLite checkpoints, cancellation, resume and budget reservations.
 - [x] Exercise malformed decisions, invalid evidence IDs, prompt injection, retries, missing credentials, interruption and budget exhaustion with offline test cases.
 - [ ] Live provider smoke test deferred by user choice. Only the local replay and mock HTTP contract are covered. No Gemini accuracy or actual billing results are claimed.
-- Phase 7 remains responsible for validating the substance of each suspected claim and computing scores.
+- Model claims require independent evidence before promotion.
 
 ## Phase 5 checks
 
@@ -57,7 +64,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 4 · Static baseline (implemented) | Isolate trusted scanners, implement redaction, normalize results, map complexity rules, deduplicate and record coverage | Local command produces real findings on labeled fixtures and reports missing tools without false passes |
 | 5 · Retrieval (complete) | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
 | 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
-| 7 · Verification | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
+| 7 · Verification (implemented) | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
 | 8 · MCP | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
 | 9 · Web | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |
 | 10 · Advanced integrations | After MVP validation, prioritize incremental indexing, cited chat, GitHub App events, approved comments and custom policy | Incremental and full results agree. Duplicate deliveries and stale approvals cause no writes |

@@ -1,5 +1,6 @@
 """One bounded, read-only review graph. Only the job ID flows through graph tracing."""
 
+import hashlib
 import json
 import random
 import re
@@ -42,6 +43,7 @@ def collect(state, rows):
         if len(evidence) >= 8:
             break
         record = {k: item[k] for k in ("path", "start_line", "end_line", "excerpt")}
+        record["sha256"] = item.get("sha256")
         if record in evidence.values():
             continue
         key = f"E{len(evidence) + 1}"
@@ -77,9 +79,21 @@ def accept(state, decision, model):
                 id=str(uuid.uuid4()),
                 status="suspected",
                 provider=model,
+                rule="model-interpretation",
+                verification_reason="Citation located. Interpretation has no independent proof.",
+                evidence={"sha256":item.get("sha256"),"excerpt":"[REDACTED]",
+                          "excerpt_sha256":hashlib.sha256(item["excerpt"].encode()).hexdigest()},
+                provenance=[{"tool":"model","version":model,"rule":"interpretation"}],
+                context=[],
+                fix_status="untested",
             )
         )
-    state["findings"] = results
+    unique = {}
+    for result in results:
+        key=(result["path"],result["start_line"],result["end_line"],
+             result["category"]," ".join(result["description"].casefold().split()))
+        unique.setdefault(key,result)
+    state["findings"] = list(unique.values())
     finish(
         state,
         "completed" if state["static"]["status"] == "complete" else "partial",
