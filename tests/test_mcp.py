@@ -5,11 +5,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from codeverdict.static import analyze
+from codeverdict_mcp.session import Denied, Session, check_path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp_fixture import FILES, load, scan
-from repolens.static import analyze
-from repolens_mcp.session import Denied, Session, check_path
 
 URL = "https://github.com/demo/example"
 TOOLS = {
@@ -114,9 +114,9 @@ def test_stdio_fixture():
 
 def installed(allowed):
     binary = Path(sys.executable).parent / (
-        "repolens-mcp.exe" if os.name == "nt" else "repolens-mcp"
+        "codeverdict-mcp.exe" if os.name == "nt" else "codeverdict-mcp"
     )
-    return StdioServerParameters(command=str(binary), env={"REPOLENS_ALLOWED_REPOS": allowed})
+    return StdioServerParameters(command=str(binary), env={"CODEVERDICT_ALLOWED_REPOS": allowed})
 
 
 def test_installed_server():

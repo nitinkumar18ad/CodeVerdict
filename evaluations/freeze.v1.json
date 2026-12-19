@@ -1,0 +1,27 @@
+{
+  "suite": "df92a407d47837d4744300c0f3f50084ce98e240e6323dc7abe81d5c404c3e2d",
+  "prompt": "273aa7ced577bfaa5da7f806978cc0a86e9114bde242318ba70e673709482cb5",
+  "runner": "934a2ebaafc8f34674eaf4bf42be6e290f18344b4e26428a629d14a0300c31b5",
+  "tools": {
+    "ruff": "0.13.0",
+    "radon": "6.0.1",
+    "eslint": "9.35.0",
+    "gitleaks": "8.24.3"
+  },
+  "policy": "v1",
+  "weights": {
+    "security": 20,
+    "reliability": 20,
+    "maintainability": 15,
+    "performance": 15,
+    "architecture": 10,
+    "readability": 10,
+    "testing": 5,
+    "documentation": 5
+  },
+  "screen": "windows-v1/gitleaks-8.24.3",
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:symbols-v1",
+  "provider": "offline-fixtures-v1",
+  "budget_micro_usd": 20000,
+  "external_calls": 0
+}

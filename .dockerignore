@@ -2,11 +2,11 @@
 !requirements.lock
 !packages/
 packages/**
-!packages/analysis-engine/src/repolens/**
-!packages/storage/src/repolens_storage/**
+!packages/analysis-engine/src/codeverdict/**
+!packages/storage/src/codeverdict_storage/**
 !backend/
 backend/**
-!backend/src/repolens_api/**
+!backend/src/codeverdict_api/**
 !frontend/
 frontend/**
 !frontend/app/**

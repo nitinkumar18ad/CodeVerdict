@@ -2,10 +2,10 @@ import hashlib
 import json
 
 import pytest
-from repolens.scoring import WEIGHTS, score
-from repolens.static import analyze
-from repolens.verification import verify_excerpt
-from repolens_api import review as cli
+from codeverdict.scoring import WEIGHTS, score
+from codeverdict.static import analyze
+from codeverdict.verification import verify_excerpt
+from codeverdict_api import review as cli
 
 
 def finding(**changes):
@@ -138,7 +138,7 @@ def test_cli(style, missing, monkeypatch, tmp_path, capsys):
     weights = tmp_path / "weights.json"
     weights.write_text(json.dumps(dict(WEIGHTS, readability=20, architecture=0)))
     args = [
-        "repolens-review",
+        "codeverdict-review",
         "start",
         "https://github.com/a/b",
         "--format",

@@ -12,17 +12,17 @@ from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
-from repolens.embedding import VERSION, Encoder
-from repolens.journal import JOB_LIMIT, Journal
-from repolens.parsing import parse
-from repolens.provider import SYSTEM, Decision
-from repolens.retrieval import SCREEN, prepare
-from repolens.scoring import WEIGHTS
-from repolens.static import VERSIONS, analyze
-from repolens.verification import verify_excerpt
-from repolens.workflow import execute
-from repolens_api.search import search
-from repolens_storage.search import Index
+from codeverdict.embedding import VERSION, Encoder
+from codeverdict.journal import JOB_LIMIT, Journal
+from codeverdict.parsing import parse
+from codeverdict.provider import SYSTEM, Decision
+from codeverdict.retrieval import SCREEN, prepare
+from codeverdict.scoring import WEIGHTS
+from codeverdict.static import VERSIONS, analyze
+from codeverdict.verification import verify_excerpt
+from codeverdict.workflow import execute
+from codeverdict_api.search import search
+from codeverdict_storage.search import Index
 
 from evaluations.metrics import resolve, summary
 from evaluations.regressions import assessment

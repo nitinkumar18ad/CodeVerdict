@@ -3,15 +3,15 @@ requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "repolens-api"
+name = "codeverdict-api"
 version = "0.1.0"
 requires-python = ">=3.13,<3.14"
-dependencies = ["repolens-engine==0.1.0", "repolens-storage==0.1.0", "fastapi==0.116.1", "uvicorn==0.35.0", "pyjwt[crypto]==2.15.1"]
+dependencies = ["codeverdict-engine==0.1.0", "codeverdict-storage==0.1.0", "fastapi==0.116.1", "uvicorn==0.35.0", "pyjwt[crypto]==2.15.1"]
 
 [project.scripts]
-repolens-worker = "repolens_api.worker:main"
-repolens-review = "repolens_api.review:main"
-repolens-search = "repolens_api.search:main"
+codeverdict-worker = "codeverdict_api.worker:main"
+codeverdict-review = "codeverdict_api.review:main"
+codeverdict-search = "codeverdict_api.search:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

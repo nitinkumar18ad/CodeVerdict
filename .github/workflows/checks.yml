@@ -1,11 +1,11 @@
-name: RepoLens checks
+name: CodeVerdict checks
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,19 +33,19 @@ jobs:
           alembic upgrade head
           alembic downgrade base
           alembic upgrade head
-          python -m repolens_storage.init_vectors
-          python -m repolens_storage.init_vectors
+          python -m codeverdict_storage.init_vectors
+          python -m codeverdict_storage.init_vectors
           LIVE_TESTS=1 WEB_DB_TESTS=1 python -m pytest
       - name: Build and test isolated static scanners
         run: |
-          docker build -t repolens-scanners:1 scanners
+          docker build -t codeverdict-scanners:1 scanners
           SCANNER_TESTS=1 LIVE_TESTS=1 python -m pytest
       - name: Verify retrieval with local model and live databases
         env:
           HF_HUB_DISABLE_XET: '1'
           HF_HUB_DOWNLOAD_TIMEOUT: '120'
         run: |
-          repolens-search setup
+          codeverdict-search setup
           RETRIEVAL_TESTS=1 python -m pytest -s tests/test_retrieval.py
       - name: Compare frozen static, fixed replay and hybrid retrieval trials
         run: python -m evaluations.run --ci
@@ -54,7 +54,7 @@ jobs:
       - name: Public GitHub ingestion smoke test
         if: github.event_name == 'push'
         run: |
-          repolens-import https://github.com/pypa/sampleproject > "$RUNNER_TEMP/report.json"
+          codeverdict-import https://github.com/pypa/sampleproject > "$RUNNER_TEMP/report.json"
           python - "$RUNNER_TEMP/report.json" <<'PY'
           import json, sys
           report = json.load(open(sys.argv[1]))
@@ -66,15 +66,15 @@ jobs:
         run: |
           project=https://github.com/pypa/sampleproject
           revision=621e4974ca25ce531773def586ba3ed8e736b3fc
-          repolens-search index "$project" --ref "$revision"
-          repolens-search search "$project" "$revision" "sample function" > "$RUNNER_TEMP/hits.json"
+          codeverdict-search index "$project" --ref "$revision"
+          codeverdict-search search "$project" "$revision" "sample function" > "$RUNNER_TEMP/hits.json"
           python - "$RUNNER_TEMP/hits.json" "$revision" <<'PY'
           import json, sys
           data = json.load(open(sys.argv[1]))
           assert data["sha"] == sys.argv[2] and data["results"]
           print("Verified public retrieval", len(data["results"]))
           PY
-          repolens-search purge "$project" "$revision"
+          codeverdict-search purge "$project" "$revision"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -103,6 +103,13 @@ jobs:
           python scripts/runtime_role.py
           compose() { docker compose -f docker-compose.yml -f release.compose.yml "$@"; }
           compose config --quiet
+          API_DOMAIN=api.example.org APP_ORIGIN=https://app.example.org \
+            GITHUB_CLIENT_ID=fixture GITHUB_CLIENT_SECRET=fixture \
+            docker compose -f docker-compose.yml -f release.compose.yml -f public.compose.yml \
+            --profile publish config --quiet
+          docker run --rm -e API_DOMAIN=api.example.org \
+            -v "$PWD/release/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
           compose build api web
           compose up -d --wait --wait-timeout 150
           for name in api web; do

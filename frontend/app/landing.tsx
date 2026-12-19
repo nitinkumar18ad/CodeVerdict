@@ -17,11 +17,12 @@ export function Logo() {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <circle cx="16" cy="16" r="9" />
-          <path d="M23 23l6 6M13 13l-3 3 3 3m6-6 3 3-3 3" />
+          <path d="M13 9 5 18l8 9M23 9l8 9-8 9M13 18l3 3 7-8" />
         </g>
       </svg>
-      RepoLens <span>AI</span>
+      <div>
+        Code<span>Verdict</span>
+      </div>
     </div>
   );
 }
@@ -196,16 +197,18 @@ function Artwork() {
 }
 export function Landing({
   login,
+  loading,
   error,
 }: {
   login: () => void;
+  loading: boolean;
   error: string;
 }) {
   return (
     <main className="landing">
       <header>
         <Logo />
-        <Button variant="secondary" onClick={login}>
+        <Button variant="secondary" disabled={loading} onClick={login}>
           <Github />
           Sign in
         </Button>
@@ -225,7 +228,11 @@ export function Landing({
             lines, understand the impact and get a suggested fix.
           </p>
           <div className="flex gap-4 flex-wrap items-center">
-            <Button className="h-12 px-5 text-base" onClick={login}>
+            <Button
+              className="h-12 px-5 text-base"
+              disabled={loading}
+              onClick={login}
+            >
               <Github />
               Continue with GitHub
               <ArrowRight size={17} />

@@ -1,8 +1,8 @@
 import os
 
 import pytest
+from codeverdict_api import main
 from fastapi.testclient import TestClient
-from repolens_api import main
 
 client = TestClient(main.app)
 

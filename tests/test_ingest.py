@@ -2,9 +2,9 @@ import hashlib
 
 import httpx
 import pytest
-from repolens import ingest as api
-from repolens.ingest import ImportFailure, ingest, validate
-from repolens.parsing import parse
+from codeverdict import ingest as api
+from codeverdict.ingest import ImportFailure, ingest, validate
+from codeverdict.parsing import parse
 
 URL = "https://github.com/demo/project"
 SHA = "a" * 40
@@ -30,6 +30,10 @@ def fixture(files, *, truncated=False, corrupt=False):
         if path.startswith("/commits/"):
             return httpx.Response(200, json={"sha": SHA, "commit": {"tree": {"sha": TREE}}})
         if path == f"/git/trees/{TREE}":
+            if "recursive" not in request.url.params:
+                assert truncated
+                # A truncated recursive response cannot legitimize a wrong root.
+                return httpx.Response(200, json=dict(tree=items, truncated=False, sha="c" * 40))
             assert request.url.params["recursive"] == "1"
             return httpx.Response(200, json=dict(tree=items, truncated=truncated, sha=TREE))
         assert path.startswith("/git/blobs/")
@@ -63,8 +67,10 @@ def test_snapshot():
     assert js["symbols"][0]["name"] == "run"
     assert js["imports"][0]["module"] == "react"
     assert ts["symbols"][0]["kind"] == "interface"
-    assert all(f["exclusion"] for f in report["files"][5:])
-    assert len(calls) == 10
+    assert all(f["exclusion"] for f in report["files"][5:-1])
+    config = report["files"][-1]
+    assert not config["exclusion"] and config["format"] == "jsonc"
+    assert len(calls) == 11
 
 
 def test_default_branch_and_duplicates():

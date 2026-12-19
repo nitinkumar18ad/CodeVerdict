@@ -5,9 +5,9 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import pytest
+from codeverdict_api import auth, main, web, worker
+from codeverdict_mcp.session import Session
 from fastapi.testclient import TestClient
-from repolens_api import auth, main, web, worker
-from repolens_mcp.session import Session
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.pool import StaticPool
 
@@ -31,7 +31,7 @@ def fixture_db(path=None):
 
     with db.begin() as conn:
         conn.execute(text("CREATE TABLE users(id TEXT PRIMARY KEY,github_id BIGINT UNIQUE)"))
-        for name in ("0003_web", "0004_integrations"):
+        for name in ("0003_web", "0004_integrations", "0005_operations"):
             for sql in runpy.run_path(f"packages/storage/migrations/versions/{name}.py")["DDL"]:
                 conn.execute(text(sql))
     return db

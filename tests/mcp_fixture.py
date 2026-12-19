@@ -2,9 +2,9 @@
 
 import hashlib
 
-from repolens.parsing import parse
-from repolens_mcp.server import create_server
-from repolens_mcp.session import Session
+from codeverdict.parsing import parse
+from codeverdict_mcp.server import create_server
+from codeverdict_mcp.session import Session
 
 FILES = {
     "app.py": b"import os\nfrom helper import add\ndef total(x):\n    return add(x, 1)\n",

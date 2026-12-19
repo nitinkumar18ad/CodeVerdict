@@ -1,6 +1,6 @@
 # Phase 11 evaluation results
 
-**Keep static review as the default.** It found 8 of 13 labeled issues without flagging a clean case. Adding scripted responses caught more issues, but repeated some scanner findings. This test measures how RepoLens handles evidence and findings. It cannot establish the performance of Gemini.
+**Keep static review as the default.** It found 8 of 13 labeled issues without flagging a clean case. Adding scripted responses caught more issues, but repeated some scanner findings. This test measures how CodeVerdict handles evidence and findings.
 
 [Measured run](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/50074047827) · [Raw results](results.json) · [Reproduction instructions](README.md) · [Cases and labels](cases.json)
 

@@ -4,8 +4,8 @@ import os
 import subprocess
 
 import pytest
-from repolens import source_language
-from repolens.static import analyze
+from codeverdict import source_language
+from codeverdict.static import analyze
 
 LIVE = pytest.mark.skipif(os.getenv("SCANNER_TESTS") != "1", reason="Needs scanner image")
 
@@ -24,8 +24,11 @@ def test_duplicate_locations_and_provenance():
     files = {"a.py": b"x\n" * 15, "b.py": b"x\n" * 15}
 
     def runner(ext, data):
-        return {"gitleaks": [], "ruff": [["C901", 1, 1, None]] * 2,
-                "radon": [["complexity", 1, 12, 11], ["complexity", 13, 14, 10]]}
+        return {
+            "gitleaks": [],
+            "ruff": [["C901", 1, 1, None]] * 2,
+            "radon": [["complexity", 1, 12, 11], ["complexity", 13, 14, 10]],
+        }
 
     report = analyze(snapshot(files), files, runner)
     assert report == analyze(snapshot(files), files, runner)
@@ -36,8 +39,9 @@ def test_duplicate_locations_and_provenance():
     assert [p["tool"] for p in a["provenance"]] == ["ruff", "radon"]
 
 
-@pytest.mark.parametrize("bad", [None, [["F821", 0, 1, None]], [["unknown", 1, 1, None]],
-                                 [["F401", 1, 20, None]]])
+@pytest.mark.parametrize(
+    "bad", [None, [["F821", 0, 1, None]], [["unknown", 1, 1, None]], [["F401", 1, 20, None]]]
+)
 def test_invalid_report(bad):
     files = {"x.py": b"pass"}
     result = analyze(snapshot(files), files, lambda *_: {"ruff": bad, "radon": []})
@@ -88,7 +92,7 @@ def test_js_scanners(ext):
 
 @LIVE
 def test_secret_redaction():
-    canary = "ghp_" + hashlib.sha256(b"repolens-test-only").hexdigest()[:36]
+    canary = "ghp_" + hashlib.sha256(b"codeverdict-test-only").hexdigest()[:36]
     files = {"package.json": json.dumps({"token": canary}).encode()}
     report = analyze(snapshot(files), files)
     assert canary not in json.dumps(report)
@@ -101,8 +105,9 @@ def test_secret_redaction():
 
 def test_missing_source_is_incomplete():
     files = {"a.py": b"pass", "b.ts": b"debugger;"}
-    report = analyze(snapshot(files), {"a.py": b"pass"},
-                     lambda *_: {"ruff": [], "radon": [], "gitleaks": []})
+    report = analyze(
+        snapshot(files), {"a.py": b"pass"}, lambda *_: {"ruff": [], "radon": [], "gitleaks": []}
+    )
     assert report["status"] == "partial"
     assert report["missing_sources"] == ["b.ts"]
 
@@ -113,8 +118,8 @@ def test_cli_pipeline(monkeypatch, capsys):
     from functools import partial
 
     import httpx
-    from repolens import static
-    from repolens.cli import main
+    from codeverdict import static
+    from codeverdict.cli import main
 
     content = b"import os\n"
     oid = hashlib.sha1(b"blob 10\0" + content).hexdigest()
@@ -123,7 +128,8 @@ def test_cli_pipeline(monkeypatch, capsys):
         "": {"id": 1, "private": False, "default_branch": "main", "full_name": "demo/app"},
         "/commits/main": {"sha": "a" * 40, "commit": {"tree": {"sha": tree}}},
         "/git/trees/" + tree: {
-            "truncated": False, "sha": tree,
+            "truncated": False,
+            "sha": tree,
             "tree": [dict(type="blob", mode="100644", path="demo.py", size=10, sha=oid)],
         },
     }
@@ -136,7 +142,9 @@ def test_cli_pipeline(monkeypatch, capsys):
 
     mock_import = partial(static.ingest, transport=httpx.MockTransport(get))
     monkeypatch.setattr(static, "ingest", mock_import)
-    monkeypatch.setattr(sys, "argv", ["repolens-import", "https://github.com/demo/app", "--static"])
+    monkeypatch.setattr(
+        sys, "argv", ["codeverdict-import", "https://github.com/demo/app", "--static"]
+    )
     assert main() == 0
     report = json.loads(capsys.readouterr().out)
     assert report["status"] == "complete"

@@ -21,20 +21,20 @@ services:
     build:
       context: .
       dockerfile: release/api.Dockerfile
-    image: repolens-api:${RELEASE_TAG:-pilot}
+    image: codeverdict-api:${RELEASE_TAG:-pilot}
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: repolens_app
+      POSTGRES_USER: codeverdict_app
       POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?Run python scripts/configure.py}
-      POSTGRES_DB: ${POSTGRES_DB:-repolens}
+      POSTGRES_DB: ${POSTGRES_DB:-codeverdict}
       QDRANT_HOST: qdrant
-      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-repolens_code_v1}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-codeverdict_code_v1}
       QDRANT_PORT: "6333"
       APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:3000}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
-      REPOLENS_RELEASE: "1"
+      CODEVERDICT_RELEASE: "1"
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,7 +47,7 @@ services:
       retries: 10
   web:
     <<: *runtime
-    image: repolens-web:${RELEASE_TAG:-pilot}
+    image: codeverdict-web:${RELEASE_TAG:-pilot}
     build:
       context: .
       dockerfile: release/web.Dockerfile

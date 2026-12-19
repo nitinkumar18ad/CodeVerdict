@@ -4,10 +4,10 @@ from argparse import Namespace
 
 import httpx
 import pytest
-from repolens.journal import Journal
-from repolens.provider import Gemini, Retryable
-from repolens.workflow import execute
-from repolens_api import review as cli
+from codeverdict.journal import Journal
+from codeverdict.provider import Retryable
+from codeverdict.workflow import execute
+from codeverdict_api import review as cli
 
 SOURCE = {
     "path": "src/private.py",
@@ -122,7 +122,7 @@ def test_outage(job):
 
 
 def test_monthly_budget(job, monkeypatch):
-    monkeypatch.setattr("repolens.journal.MONTH_LIMIT", 4999)
+    monkeypatch.setattr("codeverdict.journal.MONTH_LIMIT", 4999)
     provider = Replay(DONE)
     assert run(job, provider)["reason"] == "budget_exhausted"
     assert provider.prompts == []
@@ -156,34 +156,12 @@ def test_resume(job):
     assert run(job, Replay()) == state
 
 
-def test_gemini_transport(job):
-    def respond(request):
-        assert request.headers["x-goog-api-key"] == "test-only"
-        body = json.loads(request.content)
-        assert body["generationConfig"]["responseMimeType"] == "application/json"
-        assert "tools" not in body
-        return httpx.Response(
-            200,
-            json={
-                "candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": DONE}]}}],
-                "usageMetadata": {"promptTokenCount": 100, "totalTokenCount": 110},
-            },
-        )
-
-    provider = Gemini("test-only", transport=httpx.MockTransport(respond))
-    state = run(job, provider)
-    assert state["status"] == "completed" and state["usage"][0]["estimated_micro_usd"] == 40
-
-
 def test_cli_offline(job, monkeypatch):
     args = Namespace(
         command="start", url="https://github.com/a/b", ref=None, focus=None, consent=False
     )
     monkeypatch.setattr(cli, "review", lambda *_: REPORT)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert cli.run_review(args, job[0])["status"] == "static_only"
-    args.consent = True
-    assert cli.run_review(args, job[0])["reason"] == "provider_disabled"
 
 
 def test_review_replay_with_index(job, monkeypatch):
@@ -204,10 +182,8 @@ def test_review_replay_with_index(job, monkeypatch):
     monkeypatch.setattr(cli, "request", lambda *a, **kw: content)
     monkeypatch.setattr(cli, "review", lambda *_: report)
     provider = Replay(DONE)
-    monkeypatch.setattr(cli, "Gemini", lambda _: provider)
-    monkeypatch.setenv("GEMINI_API_KEY", "offline-test-only")
     monkeypatch.setattr(cli, "Encoder", lambda: None)
     monkeypatch.setattr(cli, "search", lambda *a, **kw: [])
     monkeypatch.setattr(cli.Index, "location", lambda self, path, line: SOURCE)
-    assert cli.run_review(args, job[0])["status"] == "completed"
+    assert cli.run_review(args, job[0], provider)["status"] == "completed"
     assert json.loads(provider.prompts[0])["evidence"]["E1"] == SOURCE["excerpt"]

@@ -1,0 +1,36 @@
+# Run with docker-compose.yml and release.compose.yml. The web UI runs on Vercel.
+services:
+  postgres:
+    restart: unless-stopped
+  qdrant:
+    restart: unless-stopped
+  api:
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Set the production Vercel URL}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?Configure GitHub OAuth}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?Configure GitHub OAuth}
+      CODEVERDICT_PUBLIC: "1"
+      CODEVERDICT_PROXY_TOKEN: ${CODEVERDICT_PROXY_TOKEN:?Run scripts/configure.py}
+    ports:
+      - "127.0.0.1:8000:8000"
+  web:
+    profiles: [pilot]
+  edge:
+    profiles: [publish]
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set a hostname for the backend}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./release/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+volumes:
+  certificates:
+  caddy_config:

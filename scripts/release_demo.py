@@ -9,8 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 
 import httpx
-from repolens_api.auth import COOKIE, digest
-from repolens_storage import engine
+from codeverdict_api.auth import COOKIE, digest
+from codeverdict_storage import engine
 from sqlalchemy import create_engine, text
 
 from scripts.recovery import backup, restore
@@ -19,18 +19,21 @@ URL = "http://127.0.0.1:3000"
 SHA = "621e4974ca25ce531773def586ba3ed8e736b3fc"
 
 
-def demonstrate():
+CRISIS = "215d6d9cbef6d0de34bf908915549334d7b295ca"
+
+
+def demonstrate(repo_name, revision):
     owner = uuid4().int % 10**15
     token = secrets.token_urlsafe(40)
     with engine.begin() as db:
         db.execute(text("INSERT INTO users(github_id) VALUES (:o)"), dict(o=owner))
         db.execute(
             text("INSERT INTO web_sessions VALUES (:d,:o,'demo',:t)"),
-            dict(o=owner, d=digest(token), t=int(time.time()) + 300),
+            dict(o=owner, d=digest(token), t=int(time.time()) + 1100),
         )
-        assert not db.scalar(text("SELECT rolsuper FROM pg_roles WHERE rolname='repolens_app'"))
+        assert not db.scalar(text("SELECT rolsuper FROM pg_roles WHERE rolname='codeverdict_app'"))
         assert not db.scalar(
-            text("SELECT has_table_privilege('repolens_app','search_chunks','SELECT')")
+            text("SELECT has_table_privilege('codeverdict_app','search_chunks','SELECT')")
         )
     with httpx.Client(base_url=URL, timeout=40, trust_env=False) as client:
         page = client.get("/").raise_for_status()
@@ -48,12 +51,12 @@ def demonstrate():
         repo = (
             client.post(
                 "/api/v1/repositories",
-                json={"url": "https://github.com/pypa/sampleproject", "ref": SHA},
+                json={"url": "https://github.com/" + repo_name, "ref": revision},
             )
             .raise_for_status()
             .json()
         )
-        assert repo["sha"] == SHA
+        assert repo["sha"] == revision
         run = client.post(
             "/api/v1/repositories/" + repo["repository_id"] + "/runs",
             headers={"Idempotency-Key": "pilot"},
@@ -63,7 +66,7 @@ def demonstrate():
         path = "/api/v1/runs/" + uid
         process = subprocess.Popen([sys.executable, "scripts/worker.py"])
         try:
-            for _ in range(180):
+            for _ in range(900):
                 status = client.get(path).raise_for_status().json()
                 if status["state"] not in ("running", "queued"):
                     break
@@ -71,8 +74,18 @@ def demonstrate():
                 time.sleep(1)
             assert status["state"] == "completed", status["state"]
             result = client.get(path + "/report").raise_for_status().json()
-            assert result["sha"] == SHA and result["languages"]["python"] > 0
-            print("Live review completed", SHA, result["counts"], result["quality"]["gate"])
+            assert result["sha"] == revision and result["files"]
+            assert result["quality"]["policy"] == "v2"
+            if revision == CRISIS:
+                scores = {k: v["score"] for k, v in result["quality"]["categories"].items()}
+                assert len(scores) == 8 and all(
+                    isinstance(v, (float, int)) for v in scores.values()
+                )
+                assert len(result["files"]) >= 100
+                print("Crisis-Scope", len(result["files"]), "files", scores)
+            else:
+                assert result["languages"]["python"] > 0
+            print("Live review completed", revision, result["counts"], result["quality"]["gate"])
         finally:
             process.terminate()
             process.wait(timeout=10)
@@ -125,4 +138,6 @@ def drill(uid):
 if __name__ == "__main__":
     if os.getenv("RELEASE_DRILL") != "1" or os.getenv("GITHUB_ACTIONS") != "true":
         raise SystemExit("This fixture is only for the disposable Actions database")
-    drill(demonstrate())
+    sample = demonstrate("pypa/sampleproject", SHA)
+    demonstrate("nitinkumar18ad/Crisis-Scope", CRISIS)
+    drill(sample)

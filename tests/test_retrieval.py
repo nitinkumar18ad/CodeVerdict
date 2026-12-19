@@ -3,11 +3,11 @@ import json
 import os
 
 import pytest
-from repolens.embedding import Encoder
-from repolens.parsing import parse
-from repolens.retrieval import dependencies, fuse, prepare, windows
-from repolens_api.search import search
-from repolens_storage.search import Index
+from codeverdict.embedding import Encoder
+from codeverdict.parsing import parse
+from codeverdict.retrieval import dependencies, fuse, prepare, windows
+from codeverdict_api.search import search
+from codeverdict_storage.search import Index
 
 
 def entry(path, source):
@@ -15,7 +15,7 @@ def entry(path, source):
 
 
 def test_qdrant_methods(monkeypatch):
-    from repolens_storage.search import qdrant
+    from codeverdict_storage.search import qdrant
 
     calls = []
 
@@ -30,7 +30,7 @@ def test_qdrant_methods(monkeypatch):
         calls.append(method)
         return Reply()
 
-    monkeypatch.setattr("repolens_storage.search.httpx.request", record)
+    monkeypatch.setattr("codeverdict_storage.search.httpx.request", record)
     for action in ("?wait=true", "/query", "/delete?wait=true"):
         qdrant(action, {})
     assert calls == ["PUT", "POST", "POST"]
@@ -89,7 +89,7 @@ def test_real_retrieval(monkeypatch):
         "colors.ts": b"export const themeColor = () => 'blue';",
         "dates.js": b"export function today() {return new Date();}",
         "utils.py": b"def sort_numbers(items): return sorted(items)",
-        "ignored.py": b"key = 'ghp_" + hashlib.sha256(b"repolens-test-only").hexdigest()[:36]
+        "ignored.py": b"key = 'ghp_" + hashlib.sha256(b"codeverdict-test-only").hexdigest()[:36]
                       .encode() + b"'",
     }
     encoder = Encoder()
@@ -131,7 +131,7 @@ def test_real_retrieval(monkeypatch):
         def unavailable(*args):
             raise RuntimeError("offline")
 
-        m.setattr("repolens_storage.search.qdrant", unavailable)
+        m.setattr("codeverdict_storage.search.qdrant", unavailable)
         with pytest.raises(RuntimeError):
             idx.purge()
         assert not search(idx, encoder, "password", "lexical")

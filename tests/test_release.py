@@ -6,9 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 import pytest
+from codeverdict_api import web, worker
+from codeverdict_storage import engine
 from fastapi import HTTPException, Response
-from repolens_api import web, worker
-from repolens_storage import engine
 from sqlalchemy import text
 from test_web import SHA, load, scanner
 
@@ -37,7 +37,7 @@ def test_recovery_rejects_overwrite_and_damage(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         backup(archive)
     with pytest.raises(ValueError, match="fresh"):
-        restore(archive, "repolens")
+        restore(archive, "codeverdict")
     archive.write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="checksum"):
         restore(archive, "restore_drill")
@@ -45,7 +45,7 @@ def test_recovery_rejects_overwrite_and_damage(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(os.getenv("RELEASE_DRILL") != "1", reason="Disposable release stack only")
 def test_queue_limits(monkeypatch):
-    assert engine.url.database == "repolens"
+    assert engine.url.database == "codeverdict"
     owners = [uuid4().int % 10**15 for _ in range(24)]
     with engine.begin() as db:
         assert (

@@ -1,5 +1,5 @@
 from alembic import context
-from repolens_storage import engine
+from codeverdict_storage import engine
 
 with engine.connect() as connection:
     context.configure(connection=connection)

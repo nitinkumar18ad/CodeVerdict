@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-extend-exclude = ["work", "outputs"]
+extend-exclude = ["work", "outputs", ".agents/skills"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]

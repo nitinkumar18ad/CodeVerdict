@@ -9,7 +9,7 @@ def configure(path: Path, template: Path):
     data = (path if path.exists() else template).read_text(encoding="utf-8")
     lines = data.splitlines()
     changed = not path.exists()
-    for name in ("POSTGRES_PASSWORD", "APP_DB_PASSWORD"):
+    for name in ("POSTGRES_PASSWORD", "APP_DB_PASSWORD", "CODEVERDICT_PROXY_TOKEN"):
         present = [i for i, line in enumerate(lines) if line.startswith(name + "=")]
         if present and lines[present[-1]].strip() != name + "=":
             continue

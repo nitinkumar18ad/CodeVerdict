@@ -23,3 +23,7 @@ node_modules/
 playwright-report/
 test-results/
 frontend/next-env.d.ts
+.agents/skills/
+.vercel/
+*.env
+*.dump.sha256

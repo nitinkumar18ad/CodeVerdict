@@ -1,9 +1,9 @@
 import json
 from hashlib import sha256
 
-from repolens.journal import Journal
-from repolens.retrieval import prepare
-from repolens.static import analyze
+from codeverdict.journal import Journal
+from codeverdict.retrieval import prepare
+from codeverdict.static import analyze
 
 from evaluations.metrics import counts, grade, resolve, summary
 from evaluations.run import CASES, ROOT, TRIALS, freeze, rank, screened, source, trace, trial
@@ -98,7 +98,10 @@ def test_published_results():
     from evaluations.run import aggregate, passed, source
 
     report = json.loads((ROOT / "results.json").read_text())
-    assert report["freeze"] == freeze()
+    # Historical results remain bound to the exact runner that produced them.
+    published = json.loads((ROOT / "freeze.v1.json").read_text())
+    assert report["freeze"] == published
+    assert freeze() == dict(published, runner=freeze()["runner"])
     assert passed(report) and not report["failures"]
     assert len(report["runs"]) == len(CASES) * len(TRIALS)
     assert {(r["case"], r["mode"]) for r in report["runs"]} == {

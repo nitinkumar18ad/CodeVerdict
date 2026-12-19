@@ -3,8 +3,8 @@
 import os
 import re
 
+from codeverdict_storage import engine
 from psycopg import sql
-from repolens_storage import engine
 
 
 def provision():
@@ -14,19 +14,23 @@ def provision():
     with engine.begin() as db:
         conn = db.connection.driver_connection
         role = conn.execute(
-            "SELECT rolsuper,rolcreaterole,rolcreatedb,rolreplication,rolbypassrls "
-            "FROM pg_roles WHERE rolname='repolens_app'"
+            "SELECT rolsuper,rolcreaterole,rolcreatedb,rolreplication,rolbypassrls,NOT rolcanlogin "
+            "FROM pg_roles WHERE rolname='codeverdict_app'"
         ).fetchone()
         if role is None:
-            conn.execute("CREATE ROLE repolens_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE")
+            conn.execute("CREATE ROLE codeverdict_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE")
         elif any(role):
             raise RuntimeError("Refusing privileged runtime role")
-        conn.execute(sql.SQL("ALTER ROLE repolens_app PASSWORD {}").format(sql.Literal(password)))
-        conn.execute("GRANT USAGE ON SCHEMA public TO repolens_app")
-        conn.execute("GRANT SELECT ON alembic_version TO repolens_app")
+        conn.execute(
+            sql.SQL("ALTER ROLE codeverdict_app PASSWORD {}").format(sql.Literal(password))
+        )
+        conn.execute("GRANT USAGE ON SCHEMA public TO codeverdict_app")
+        conn.execute("GRANT SELECT ON alembic_version TO codeverdict_app")
+        conn.execute("GRANT SELECT,INSERT,DELETE ON web_usage TO codeverdict_app")
+        conn.execute("GRANT SELECT,INSERT,UPDATE ON web_workers TO codeverdict_app")
         conn.execute("""GRANT SELECT,INSERT,UPDATE,DELETE ON users,web_sessions,web_preferences,
             web_repos,web_snapshots,web_runs,web_rules,webhook_receipts,web_pulls,posted_reviews
-            TO repolens_app""")
+            TO codeverdict_app""")
 
 
 if __name__ == "__main__":

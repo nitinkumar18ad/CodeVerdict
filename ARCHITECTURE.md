@@ -1,4 +1,4 @@
-# RepoLens AI | Architecture
+# CodeVerdict | Architecture
 
 Phase 1 design for review. Scope and scoring are defined in [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
@@ -12,8 +12,8 @@ Use a modular monorepo. Keep the engine independent of HTTP and MCP. Clients sup
 |---|---|
 | frontend/ | Landing, sign-in, history, progress, report, finding detail, settings |
 | backend/app/api/ and backend/app/worker/ | HTTP sessions, authorization, scheduling, lease recovery |
-| packages/analysis-engine/src/repolens/ | ingestion, parsers, analyzers, retrieval, workflow, verification, scoring, schemas |
-| packages/storage/src/repolens_storage/ | SQL models, migrations, vector adapter and cleanup |
+| packages/analysis-engine/src/codeverdict/ | ingestion, parsers, analyzers, retrieval, workflow, verification, scoring, schemas |
+| packages/storage/src/codeverdict_storage/ | SQL models, migrations, vector adapter and cleanup |
 | mcp-server/ | stdio entry point, client configuration, permission checks |
 | evaluations/ and tests/ | Labeled manifests, runners, integration and contract suites |
 | docs/ and .github/workflows/ | Operations, decisions and CI |
@@ -21,11 +21,11 @@ Use a modular monorepo. Keep the engine independent of HTTP and MCP. Clients sup
 
 ## Analysis lifecycle
 
-1. Validate the import, resolve the public revision via a fixed GitHub API host and enumerate blobs by SHA. Reject truncated inventories. Hash content and record exclusions. Tree-sitter extracts symbols, imports and 1-based inclusive line ranges.
+1. Validate the import, resolve the public revision via a fixed GitHub API host and enumerate blobs by SHA. Discard truncated inventories and retry with bounded, SHA-checked directory listings. Mark coverage partial when directories or eligible files exceed the review limits. Hash content and record exclusions. Tree-sitter extracts symbols, imports and 1-based inclusive line ranges.
 2. Scan for secrets before indexing. Exclude sensitive spans from downstream context. Run Ruff, ESLint with trusted TypeScript configuration, Gitleaks and Radon where applicable. Import existing authorized defensive scanner reports through validated adapters. Track tool version, applicable files, errors and coverage separately.
 3. Chunk by symbol, retaining parent signatures and import edges. Split long symbols into bounded windows. Cache local embeddings by owner, redacted content hash, chunker and model version. Store vectors in Qdrant with owner, snapshot, file and range. PostgreSQL full-text search provides lexical candidates.
 4. Seed retrieval with rule hits and a bounded sample of unflagged changed or complex symbols. On first import use complexity and exported entry points. Filter both searches by owner and SHA before ranking. Fuse results by sum of 1/(60 + rank) per list, expand one resolved import hop, deduplicate and keep at most eight excerpts within the token budget.
-5. A single LangGraph review loop uses a provider interface backed initially by Gemini. Use LangChain adapters only if they simplify structured output. Permit at most two read-only context requests per candidate. A policy layer validates each request independently. Give the model only redacted evidence IDs and text. Reject malformed responses after one bounded retry.
+5. Public reviews run the static scanner and repository checks. LangGraph and a scripted provider are available for offline evaluation only.
 6. Resolve citations against the immutable source and validate ranges and excerpt hashes. A matching quote establishes location only. Confirm claims only with a mapped deterministic predicate or independently recorded reproduction. Keep supported but unproven interpretations suspected. Reject missing or contradictory evidence. Never run submitted code to confirm a claim.
 7. Merge matching canonical rule, path, symbol and overlapping ranges within a revision. Keep all provenance and the strongest supported status. Score using the frozen policy, persist the report and expose it to both clients.
 
@@ -62,7 +62,7 @@ All routes below use /api/v1. Require owner session and CSRF checks for mutation
 | POST /auth/logout | Revoke cookie session, 204 |
 | POST /repositories | {url, ref?} returns 201 {repository_id, snapshot_id, sha} or existing 200 |
 | GET /repositories | Cursor page of owned repositories and latest run |
-| POST /repositories/{id}/runs | Idempotency-Key header, {snapshot_id, mode, external_consent} returns 202 {run_id, state} |
+| POST /repositories/{id}/runs | Idempotency-Key header, {snapshot_id} returns 202 {run_id, state} |
 | GET /repositories/{id}/runs | Cursor history including SHA, coverage and gate |
 | GET /runs/{id} | State, stage, completed/total units, safe errors and usage |
 | POST /runs/{id}/cancel | Request cancellation, 202 or 409 if terminal |
@@ -79,7 +79,7 @@ Required fields are id (UUID), run_id, sha, path, start_line, end_line, category
 
 ## MCP contract
 
-Install as an independent Python distribution with a repolens-mcp stdio command. Configure allowed public repositories and local service credentials outside client prompts. Limit tools to authorized immutable handles. Return typed data, SHA, truncation and safe errors. Write diagnostics to stderr.
+Install as an independent Python distribution with a codeverdict-mcp stdio command. Configure allowed public repositories and local service credentials outside client prompts. Limit tools to authorized immutable handles. Return typed data, SHA, truncation and safe errors. Write diagnostics to stderr.
 
 | Tools | Inputs and results |
 |---|---|

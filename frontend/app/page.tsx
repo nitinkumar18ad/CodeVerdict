@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,6 +14,8 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
+import { ScoreBreakdown } from "./score-breakdown";
+import { RepositoryPicker } from "./repository-picker";
 import { Landing, Logo } from "./landing";
 import { Button } from "../components/ui/button";
 type Data = Record<string, any>;
@@ -128,7 +130,7 @@ function SettingsPanel({ done }: { done: () => void }) {
           </select>
         </label>
       </div>
-      <p>Local static analysis · Gemini offline · No model charges</p>
+      <p>Only confirmed findings affect the score.</p>
       <div className="row">
         <strong>Total {sum}%</strong>
         <Button
@@ -325,6 +327,120 @@ function ReviewAssistant({
   );
 }
 
+function SizeNotice({ data }: { data: Data }) {
+  const limits = data.size_limits;
+  if (!limits) return null;
+  const scanned = Object.keys(data.files).length;
+  const skipped = limits.oversized + limits.file_limit + limits.byte_limit;
+  return (
+    <div className="notice" role="status">
+      <strong>
+        {scanned
+          ? "Partial review"
+          : "No files could be checked within the review limits"}
+      </strong>
+      <p>
+        {scanned > 0 &&
+          `Checks ran on ${scanned} ${scanned === 1 ? "file" : "files"}. `}
+        {skipped > 0 &&
+          `CodeVerdict skipped ${skipped} ${skipped === 1 ? "file" : "files"} due to size or file count. `}
+        {limits.incomplete_tree &&
+          "Some folders could not be listed. Counts cover only the files found. "}
+        {scanned > 0 && "Scores apply only to the files checked."}
+      </p>
+      <p>
+        {limits.oversized > 0 &&
+          "Files over 256 KiB are excluded to keep each source file intact. "}
+        {(limits.file_limit > 0 || limits.byte_limit > 0) &&
+          "Smaller source files take priority within 500 files and 10 MiB per review. "}
+        {skipped > 0 && "See Checks and exclusions for file names."}
+      </p>
+    </div>
+  );
+}
+
+function CheckDetails({ data }: { data: Data }) {
+  const [offset, setOffset] = useState(0);
+  const [onlySkipped, showSkipped] = useState(false);
+  const count = (onlySkipped ? 0 : data.checks.length) + data.exclusions.length;
+  const limit = 100;
+  const { rows, failed, exclusions } = useMemo(() => {
+    const failed = data.checks.filter((c: Data) => c.status !== "ok");
+    const skipped: Data[] = [];
+    const other: Data[] = [];
+    for (const item of data.exclusions) {
+      const size = [
+        "oversized",
+        "review file limit",
+        "review byte limit",
+      ].includes(item.reason);
+      (size ? skipped : other).push(item);
+    }
+    const ok = data.checks.filter((c: Data) => c.status === "ok");
+    return {
+      rows: [...failed, ...skipped, ...ok, ...other],
+      exclusions: [...skipped, ...other],
+      failed: failed.length,
+    };
+  }, [data]);
+  return (
+    <details>
+      <summary>
+        Checks and exclusions · {failed} failed · {data.exclusions.length}{" "}
+        skipped
+      </summary>
+      {data.exclusions.length > 0 && (
+        <label className="filter-skipped">
+          <input
+            type="checkbox"
+            checked={onlySkipped}
+            onChange={(e) => {
+              showSkipped(e.target.checked);
+              setOffset(0);
+            }}
+          />
+          Show skipped files only
+        </label>
+      )}
+      {data.assessment && !onlySkipped && (
+        <p className="format-totals">
+          {Object.entries(data.assessment.formats)
+            .map(([kind, n]) => String(n) + " " + kind)
+            .join(" · ")}
+        </p>
+      )}
+      {count > limit && (
+        <div className="row mt-3">
+          <Button
+            variant="secondary"
+            disabled={!offset}
+            onClick={() => setOffset(offset - limit)}
+          >
+            Previous entries
+          </Button>
+          <span>
+            {offset + 1} to {Math.min(offset + limit, count)} of {count}
+          </span>
+          <Button
+            variant="secondary"
+            disabled={offset + limit >= count}
+            onClick={() => setOffset(offset + limit)}
+          >
+            Next entries
+          </Button>
+        </div>
+      )}
+      {(onlySkipped ? exclusions : rows)
+        .slice(offset, offset + limit)
+        .map((c: Data, i: number) => (
+          <p key={i}>
+            {c.path} · {c.reason || `${c.tool} · ${c.status}`}
+          </p>
+        ))}
+    </details>
+  );
+}
+
 function Report({ id, name }: { id: string; name: string }) {
   const [data, set] = useState<Data>(),
     [filters, filter] = useState({
@@ -367,6 +483,13 @@ function Report({ id, name }: { id: string; name: string }) {
   const quality = data.quality;
   return (
     <>
+      <SizeNotice data={data} />
+      {data.checks.some((c: Data) => c.status !== "ok") && (
+        <p className="notice" role="alert">
+          Some checks could not finish. Expand Checks and exclusions to see
+          affected files and tools.
+        </p>
+      )}
       <div className="summary box">
         <div>
           <small>Quality score</small>
@@ -385,54 +508,43 @@ function Report({ id, name }: { id: string; name: string }) {
           </p>
         </div>
         <div>
-          <small>Source files</small>
+          <small>Files checked</small>
           <b>
-            {Object.values<number>(data.languages).reduce((s, x) => s + x, 0)}
+            {Object.keys(data.files ?? {}).length}
+            <span>
+              {" "}
+              / {Object.keys(data.files ?? {}).length + data.exclusions.length}
+            </span>
           </b>
           <p>
-            {Object.keys(data.languages).join(", ") || "No supported source"}
+            {data.assessment
+              ? Object.keys(data.assessment.formats).length + " formats"
+              : Object.keys(data.languages).join(", ")}{" "}
+            · {data.exclusions.length} skipped
           </p>
         </div>
       </div>
       <div className="box">
-        <h2>Category scores</h2>
-        {quality.rules && (
-          <p>
-            Minimum score {quality.rules.minimum_score} / 100, minimum coverage{" "}
-            {quality.rules.minimum_coverage}%, severity block{" "}
-            {quality.rules.block_severity}.
-          </p>
-        )}
-        <div className="metrics">
-          {Object.entries<Data>(quality.categories).map(([k, v]) => (
-            <div key={k}>
-              <div className="row">
-                <span>{k}</span>
-                <strong>{v.score ?? "Unknown"}</strong>
-              </div>
-              <div className="bar">
-                <div style={{ width: (v.score ?? 0) + "%" }} />
-              </div>
-            </div>
-          ))}
-        </div>
-        <details>
-          <summary>
-            Checks and exclusions ·{" "}
-            {data.checks.filter((c: Data) => c.status !== "ok").length} failed ·{" "}
-            {data.exclusions.length} skipped
-          </summary>
-          {data.checks.map((c: Data, i: number) => (
-            <p key={i}>
-              {c.path} · {c.tool} · {c.status}
+        <ScoreBreakdown
+          data={{
+            quality,
+            assessment: data.assessment,
+            ratios: data.ratios,
+            incomplete_categories: data.incomplete_categories,
+            checks: data.checks,
+          }}
+        />
+        {quality.rules &&
+          (quality.rules.minimum_score > 0 ||
+            quality.rules.minimum_coverage > 0 ||
+            quality.rules.block_severity !== "off") && (
+            <p>
+              Minimum score {quality.rules.minimum_score} / 100, minimum
+              coverage {quality.rules.minimum_coverage}%, severity block{" "}
+              {quality.rules.block_severity}.
             </p>
-          ))}
-          {data.exclusions.map((c: Data, i: number) => (
-            <p key={i}>
-              {c.path} · {c.reason}
-            </p>
-          ))}
-        </details>
+          )}
+        <CheckDetails data={data} />
       </div>
       <ReviewAssistant key={id} id={id} name={name} sha={data.sha} />
       <div className="box">
@@ -565,6 +677,7 @@ export default function Home() {
     [runs, history] = useState<Data[]>([]),
     [run, view] = useState<Data>(),
     [settings, configure] = useState(false),
+    [serverList, setServerList] = useState<boolean>(),
     [busy, wait] = useState(false),
     [refresh, reload] = useState(0),
     [remove, confirm] = useState(false);
@@ -578,7 +691,19 @@ export default function Home() {
         error("Could not reach the review API. Start FastAPI and refresh."),
       );
   }, []);
+  useEffect(() => {
+    if (user?.login)
+      request("/settings")
+        .then((x) => {
+          setServerList(x.repository_picker === true);
+        })
+        .catch((e) => {
+          setServerList(false);
+          error(e.message);
+        });
+  }, [user]);
   const rid = repo?.repository_id;
+  const pending = repos.find((row) => active(row.latest));
   useEffect(() => {
     if (user?.login && !rid)
       request("/pulls")
@@ -600,7 +725,13 @@ export default function Home() {
           view(
             (prev) => rows.find((x) => x.run_id === prev?.run_id) || rows[0],
           );
-        } else store(rows);
+        } else {
+          store(rows);
+          if (!rows.some((row) => active(row.latest)))
+            error((prev) =>
+              prev.startsWith("Wait for your active review") ? "" : prev,
+            );
+        }
         if (rows.some((x) => active(rid ? x : x.latest)))
           timer = setTimeout(sync, 1500);
       } catch (e) {
@@ -617,13 +748,12 @@ export default function Home() {
     return (
       <Landing
         error={err}
+        loading={!user}
         login={() => {
           if (user?.configured) location.assign(api + "/auth/github");
           else
             error(
-              user
-                ? "GitHub sign-in needs an OAuth client ID and secret. See the web setup guide in the README."
-                : "Waiting for the API. Refresh if it is unavailable.",
+              "GitHub sign-in needs an OAuth client ID and secret. See the web setup guide in the README.",
             );
         }}
       />
@@ -644,7 +774,11 @@ export default function Home() {
       await fn();
       reload((x) => x + 1);
     } catch (e) {
-      error((e as Error).message);
+      const message = (e as Error).message;
+      if (message.startsWith("Wait for your active review")) {
+        open();
+      }
+      error(message);
     } finally {
       wait(false);
     }
@@ -653,7 +787,9 @@ export default function Home() {
     const r = await request(
       "/repositories/" + row.repository_id + "/runs",
       "POST",
-      { snapshot_id: row.snapshot_id },
+      {
+        snapshot_id: row.snapshot_id,
+      },
       crypto.randomUUID(),
     );
     view(r);
@@ -726,39 +862,33 @@ export default function Home() {
           <SettingsPanel done={() => open()} />
         ) : !repo ? (
           <>
-            <form
-              className="box import"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = new FormData(e.currentTarget);
+            {pending && (
+              <div className="notice" role="status">
+                A review is running. You can start another when it finishes.{" "}
+                <button className="link" onClick={() => open(pending)}>
+                  View {pending.name}
+                </button>
+              </div>
+            )}
+            <RepositoryPicker
+              pending={!!pending}
+              login={user.login}
+              serverList={serverList}
+              busy={busy}
+              onChange={() => {
+                error("");
+              }}
+              submit={(url, ref) =>
                 act(async () => {
                   const row = await request("/repositories", "POST", {
-                    url: String(form.get("url")).trim(),
-                    ref: String(form.get("ref")).trim() || null,
+                    url,
+                    ref,
                   });
                   open(row);
                   await start(row);
-                });
-              }}
-            >
-              <label>
-                Public GitHub repository
-                <input
-                  name="url"
-                  required
-                  type="url"
-                  placeholder="https://github.com/owner/repository"
-                />
-              </label>
-              <label>
-                Branch or SHA
-                <input name="ref" placeholder="Default branch" />
-              </label>
-              <Button disabled={busy}>
-                {busy ? "Importing…" : "Start review"}
-                <ArrowRight size={16} />
-              </Button>
-            </form>
+                })
+              }
+            />
             <div className="box">
               {pulls.length > 0 && (
                 <>
@@ -767,7 +897,7 @@ export default function Home() {
                     <button
                       className="repo"
                       key={p.name + p.number}
-                      disabled={busy}
+                      disabled={busy || !!pending}
                       onClick={() =>
                         act(async () => {
                           const row = await request("/repositories", "POST", {
@@ -791,7 +921,8 @@ export default function Home() {
                   <BookOpen size={32} />
                   <h2>No repositories yet</h2>
                   <p>
-                    Paste a public GitHub URL above to run your first review.
+                    Select a repository or paste a GitHub URL to start your
+                    first review.
                   </p>
                 </div>
               )}
@@ -815,8 +946,8 @@ export default function Home() {
               ))}
             </div>
             <p className="foot">
-              <ShieldCheck size={16} /> Static checks only. No code is sent to
-              Gemini.
+              <ShieldCheck size={16} /> Static checks run on the review server.
+              No code is sent to a model provider.
             </p>
           </>
         ) : (
@@ -876,13 +1007,16 @@ export default function Home() {
             {run && ["cancelled", "failed"].includes(run.state) && (
               <div className="box">
                 <h2>{run.stage}</h2>
-                <p>{run.error}</p>
+                <p role="alert">{run.error}</p>
+                {run.state === "failed" && run.completed > 0 && (
+                  <p>Files processed before failure: {run.completed}</p>
+                )}
               </div>
             )}
             {remove ? (
               <div className="box">
                 <p>
-                  Remove this repository and all its reviews from RepoLens?
+                  Remove this repository and all its reviews from CodeVerdict?
                   GitHub stays unchanged.
                 </p>
                 <div className="row">

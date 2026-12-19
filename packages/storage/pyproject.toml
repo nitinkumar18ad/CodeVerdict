@@ -3,7 +3,7 @@ requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "repolens-storage"
+name = "codeverdict-storage"
 version = "0.1.0"
 requires-python = ">=3.13,<3.14"
 dependencies = ["SQLAlchemy==2.0.43", "psycopg[binary]==3.2.10", "alembic==1.16.5", "httpx==0.28.1", "python-dotenv==1.1.1"]

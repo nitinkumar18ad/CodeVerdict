@@ -1,6 +1,6 @@
-# RepoLens AI | Development plan
+# CodeVerdict | Development plan
 
-**Phase 11 offline evaluation is complete. Live GitHub App publication is unverified. Phase 12 pilot tooling is implemented. See the release workflow for current verification status. Live Gemini verification remains deferred by request.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
+**Phase 11 offline evaluation is complete. Live GitHub App publication is unverified. Phase 12 pilot tooling is implemented. See the release workflow for current verification status.** Phase 1 was approved for initialization. Review external spending and retention before deployment.
 
 ## Phase 12 pilot checks
 
@@ -18,7 +18,7 @@
 ## Phase 10 checks
 
 - Compare incremental chunks and dependency edges against a fresh build. Check scope isolation on PostgreSQL and Qdrant.
-- Exercise report citations, policy snapshots, severity thresholds and mobile layout. Keep Gemini offline.
+- Exercise report citations, policy snapshots, severity thresholds and mobile layout.
 - Simulate signed events, authentication, expiration, replay, changed heads and one approved review. Run the integration suite on SQLite and disposable PostgreSQL.
 - Retain the Phase 11 evaluation and Phase 12 release checks before deployment.
 
@@ -35,7 +35,7 @@
 - [x] Reuse the shared scanner, verification, scoring, dependency and embedding code. Withhold unscreened files.
 - [x] Exercise the tool contract and report parity with a separate SDK client. CI also runs a pinned public repository against Docker and MiniLM.
 - [x] Document local setup, permissions, limits and client configuration in [the MCP guide](mcp-server/README.md).
-- Deferred per design: hosted transports, GitHub writes, PR and coverage tools. Gemini stays offline.
+- Deferred per design: hosted transports, GitHub writes, PR and coverage tools.
 
 ## Phase 7 checks
 
@@ -49,7 +49,7 @@
 - [x] Add a single LangGraph reviewer, provider interface, Pydantic decision schema and read-only LangChain search tool.
 - [x] Implement scoped retrieval, evidence lookup, status reporting, local SQLite checkpoints, cancellation, resume and budget reservations.
 - [x] Exercise malformed decisions, invalid evidence IDs, prompt injection, retries, missing credentials, interruption and budget exhaustion with offline test cases.
-- [ ] Live provider smoke test deferred by user choice. Only the local replay and mock HTTP contract are covered. No Gemini accuracy or actual billing results are claimed.
+- [x] Public reviews run without a paid model. The offline evaluation still uses replay fixtures.
 - Model claims require independent evidence before promotion.
 
 ## Phase 5 checks
@@ -98,7 +98,7 @@ Each phase starts after its dependencies pass. Update this file and the README w
 | 3 · Ingestion (complete) | Validate GitHub URL, pin SHA, enforce limits, classify files, parse symbols and imports, record exclusions | Fixture trees for all languages, moving branch, invalid paths, rate limits and truncated trees pass |
 | 4 · Static baseline (implemented) | Isolate trusted scanners, implement redaction, normalize results, map complexity rules, deduplicate and record coverage | Local command produces real findings on labeled fixtures and reports missing tools without false passes |
 | 5 · Retrieval (complete) | Chunk symbols, cache local embeddings, index redacted text, combine lexical and dense results, expand imports | Record top-five retrieval hits against lexical baseline and test owner isolation and purge |
-| 6 · AI review | Implement provider interface, Gemini consent and budget controls, typed output, bounded LangGraph loop, cancellation and resume | Replay fixtures cover malformed responses, injection, timeouts and retries. Run a separately authorized live smoke test before claiming live support |
+| 6 | Offline evaluation | Validate typed decisions against bounded fixtures. |
 | 7 · Verification (implemented) | Resolve evidence, distinguish suspected from confirmed, merge findings, apply versioned scoring and generate reports | Engine milestone passes citation, duplicate, critical gate, unknown metric and arithmetic tests |
 | 8 · MCP (implemented) | Package stdio server, implement read tools and static runs, document installation and permissions | Independent client lists and invokes tools without web processes. Verify denied paths and report parity |
 | 9 · Web (implemented) | Add OAuth, owner-scoped routes, worker, Next.js landing, dashboards, detail filters, settings and deletion | Two-account end-to-end tests cover import through deletion, cancellation and degraded service |

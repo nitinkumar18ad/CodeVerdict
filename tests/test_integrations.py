@@ -6,11 +6,11 @@ from uuid import uuid4
 import httpx
 import jwt
 import pytest
+from codeverdict.retrieval import prepare
+from codeverdict_api import github_app as app
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
-from repolens.retrieval import prepare
-from repolens_api import github_app as app
 from sqlalchemy import text
 from test_retrieval import entry
 from test_web import BASE, SHA, auth, fixture_db, load, main, scanner, sign, web, worker
@@ -63,13 +63,13 @@ def test_integrations(monkeypatch, live, tmp_path):
     for k, v in dict(
         GITHUB_CLIENT_ID="test",
         GITHUB_CLIENT_SECRET="test",
-        REPOLENS_OPERATOR_ID=owner,
-        REPOLENS_REPOSITORY_ID=gid,
-        REPOLENS_INSTALLATION_ID=99,
-        REPOLENS_WEBHOOK_SECRET="fixture",
-        REPOLENS_APP_ID=5,
-        REPOLENS_APP_KEY_PATH="fixture",
-        REPOLENS_ALLOW_COMMENTS="false",
+        CODEVERDICT_OPERATOR_ID=owner,
+        CODEVERDICT_REPOSITORY_ID=gid,
+        CODEVERDICT_INSTALLATION_ID=99,
+        CODEVERDICT_WEBHOOK_SECRET="fixture",
+        CODEVERDICT_APP_ID=5,
+        CODEVERDICT_APP_KEY_PATH="fixture",
+        CODEVERDICT_ALLOW_COMMENTS="false",
     ).items():
         monkeypatch.setenv(k, str(v))
     monkeypatch.setattr(auth, "identity", lambda code, verifier: (int(code), "demo"))
@@ -140,7 +140,7 @@ def test_integrations(monkeypatch, live, tmp_path):
     assert client.get(BASE + "/pulls").json()["items"][0]["number"] == 7
     endpoint = url + "/pulls/7/"
     assert client.post(endpoint + "preview").status_code == 403
-    monkeypatch.setenv("REPOLENS_ALLOW_COMMENTS", "true")
+    monkeypatch.setenv("CODEVERDICT_ALLOW_COMMENTS", "true")
     assert other.post(endpoint + "preview").status_code == 404
 
     def preview():
@@ -160,7 +160,7 @@ def test_integrations(monkeypatch, live, tmp_path):
             serialization.NoEncryption(),
         )
     )
-    monkeypatch.setenv("REPOLENS_APP_KEY_PATH", str(keyfile))
+    monkeypatch.setenv("CODEVERDICT_APP_KEY_PATH", str(keyfile))
     real_connect = app.connect
 
     def connect(client, row):

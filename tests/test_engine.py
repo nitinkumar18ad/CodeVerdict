@@ -1,6 +1,6 @@
 import unittest
 
-from repolens import source_language
+from codeverdict import source_language
 
 
 class EngineTest(unittest.TestCase):

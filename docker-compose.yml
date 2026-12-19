@@ -1,17 +1,17 @@
-name: repolens
+name: codeverdict
 services:
   postgres:
     image: postgres:17.9-alpine
     environment:
-      POSTGRES_USER: repolens
-      POSTGRES_DB: repolens
+      POSTGRES_USER: ${POSTGRES_USER:-codeverdict}
+      POSTGRES_DB: ${POSTGRES_DB:-codeverdict}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a local password first}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U repolens -d repolens"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
       timeout: 3s
       retries: 20

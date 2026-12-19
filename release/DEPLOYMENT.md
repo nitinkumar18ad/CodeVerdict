@@ -1,6 +1,6 @@
-# RepoLens pilot deployment and rollback
+# CodeVerdict pilot deployment and rollback
 
-This profile runs on one trusted host. Next.js is the only application port published, on 127.0.0.1 port 3000. The database and vector service expose loopback ports for the local worker and CLI. Use a dedicated machine or VM. Other local users can access the unauthenticated vector port. Keep it off shared networks. No hosted services or Gemini credentials are required.
+This profile runs on one trusted host. Next.js is the only application port published, on 127.0.0.1 port 3000. The database and vector service expose loopback ports for the local worker and CLI. Use a dedicated machine or VM. Other local users can access the unauthenticated vector port. Keep it off shared networks. No hosted services are required.
 
 ## Install a specific revision
 
@@ -16,9 +16,9 @@ python scripts/configure.py
 $env:RELEASE_TAG = git rev-parse HEAD
 docker compose up -d --wait --wait-timeout 120
 alembic upgrade head
-python -m repolens_storage.init_vectors
+python -m codeverdict_storage.init_vectors
 python scripts/runtime_role.py
-docker build -t repolens-scanners:1 -t "repolens-scanners:$env:RELEASE_TAG" scanners
+docker build -t codeverdict-scanners:1 -t "codeverdict-scanners:$env:RELEASE_TAG" scanners
 docker compose -f docker-compose.yml -f release.compose.yml config --quiet
 docker compose -f docker-compose.yml -f release.compose.yml build api web
 docker compose -f docker-compose.yml -f release.compose.yml up -d --wait --wait-timeout 150
@@ -44,7 +44,7 @@ python scripts/recovery.py backup backups/pilot-001.dump
 python scripts/recovery.py restore backups/pilot-001.dump restore_pilot_001
 ```
 
-Copy both the dump and its .sha256 file to separately protected encrypted storage. They contain private account metadata, findings, screened text and embeddings. The checksum detects corruption, not malicious substitution. Restore only trusted backups. Only retain copies for an approved period. The archive excludes session rows. It does not include secrets, CLI journals or model weights. Store credentials separately. Reload the pinned model with `repolens-search setup` when local semantic retrieval is needed.
+Copy both the dump and its .sha256 file to separately protected encrypted storage. They contain private account metadata, findings, screened text and embeddings. The checksum detects corruption, not malicious substitution. Restore only trusted backups. Only retain copies for an approved period. The archive excludes session rows. It does not include secrets, CLI journals or model weights. Store credentials separately. Reload the pinned model with `codeverdict-search setup` when local semantic retrieval is needed.
 
 Restore provisions a new PostgreSQL database and a new Qdrant collection. PostgreSQL is authoritative for vector IDs, scope, paths and embeddings. The rebuild checks the exact point count. A failed restore may leave partial resources. Keep them isolated and try a fresh name. Never switch traffic after an error. Restored sessions and approvals are invalidated, pull requests deactivated and unfinished jobs cancelled. Review deletion requests since the backup before making restored data accessible. Reconcile any GitHub posts since the backup before considering publication.
 
@@ -52,4 +52,4 @@ To validate and select the recovered pair, set both POSTGRES_DB and QDRANT_COLLE
 
 ## Roll back
 
-Stop web and API containers with `docker compose -f docker-compose.yml -f release.compose.yml stop web api`. Stop the host worker. Preserve a fresh backup for investigation. Select the previous checkout and environment, restore its settings, set RELEASE_TAG to its commit and retag the saved scanner image with `docker tag "repolens-scanners:$env:RELEASE_TAG" repolens-scanners:1`. Reuse existing data only when the previous version expects the same schema and index format. Otherwise use that version's matching backup and recovery tooling. Recreate using `docker compose -f docker-compose.yml -f release.compose.yml up -d --no-build --wait` and repeat verification. To return to Phase 11 use its host startup instructions instead of release containers. Never run the CI volume teardown or a destructive schema downgrade against pilot data.
+Stop web and API containers with `docker compose -f docker-compose.yml -f release.compose.yml stop web api`. Stop the host worker. Preserve a fresh backup for investigation. Select the previous checkout and environment, restore its settings, set RELEASE_TAG to its commit and retag the saved scanner image with `docker tag "codeverdict-scanners:$env:RELEASE_TAG" codeverdict-scanners:1`. Reuse existing data only when the previous version expects the same schema and index format. Otherwise use that version's matching backup and recovery tooling. Recreate using `docker compose -f docker-compose.yml -f release.compose.yml up -d --no-build --wait` and repeat verification. To return to Phase 11 use its host startup instructions instead of release containers. Never run the CI volume teardown or a destructive schema downgrade against pilot data.

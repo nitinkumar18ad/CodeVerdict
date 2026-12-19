@@ -2,7 +2,7 @@ import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "./globals.css";
 export const metadata = {
-  title: "RepoLens AI · Code review",
+  title: "CodeVerdict | GitHub code review",
   description:
     "Trace static analysis findings back to a specific GitHub revision.",
 };

@@ -1,0 +1,1 @@
+"""CodeVerdict MCP server."""

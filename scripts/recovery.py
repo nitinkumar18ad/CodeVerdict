@@ -9,7 +9,7 @@ from itertools import batched
 from pathlib import Path
 
 import httpx
-from repolens_storage import engine
+from codeverdict_storage import engine
 from sqlalchemy import create_engine, text
 
 COMMAND = ["docker", "compose", "exec", "-T", "postgres"]
@@ -32,11 +32,12 @@ def backup(path):
         run(
             "pg_dump",
             "-U",
-            "repolens",
+            engine.url.username,
             "-Fc",
             "--no-owner",
             "--no-acl",
             "--exclude-table-data=public.web_sessions",
+            "--exclude-table-data=public.web_workers",
             "-d",
             engine.url.database,
             stdout=out,
@@ -77,12 +78,12 @@ def restore(path, target):
         raise ValueError("Use a fresh restore_ name")
     if checksum(path) != path.with_suffix(".sha256").read_text().strip():
         raise ValueError("Backup checksum mismatch")
-    run("createdb", "-U", "repolens", target)
+    run("createdb", "-U", engine.url.username, target)
     with path.open("rb") as stream:
         run(
             "pg_restore",
             "-U",
-            "repolens",
+            engine.url.username,
             "--no-owner",
             "--no-acl",
             "--single-transaction",
@@ -94,7 +95,7 @@ def restore(path, target):
     restored = create_engine(engine.url.set(database=target))
     try:
         with restored.begin() as db:
-            if db.scalar(text("SELECT version_num FROM alembic_version")) != "0004":
+            if db.scalar(text("SELECT version_num FROM alembic_version")) != "0005":
                 raise RuntimeError("Restore with the matching release version")
             db.execute(text("DELETE FROM web_sessions"))
             db.execute(text("UPDATE web_pulls SET approval=NULL,expires=NULL,active=0"))

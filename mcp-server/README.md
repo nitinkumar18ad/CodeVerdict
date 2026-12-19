@@ -1,6 +1,6 @@
-# RepoLens MCP
+# CodeVerdict MCP
 
-Run this Python 3.13 stdio server directly from an MCP client. It needs neither the web application nor a running PostgreSQL or Qdrant service. It uses only public GitHub REST reads. Gemini is never invoked.
+Run this Python 3.13 stdio server directly from an MCP client. It needs neither the web application nor a running PostgreSQL or Qdrant service. It uses only public GitHub REST reads.
 
 ## Install
 
@@ -10,9 +10,9 @@ From the repository root in PowerShell, use a trusted checkout and Docker with L
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -c requirements.lock ./packages/analysis-engine ./mcp-server
-docker build -t repolens-scanners:1 scanners
-repolens-mcp-setup
-(Get-Command repolens-mcp).Source
+docker build -t codeverdict-scanners:1 scanners
+codeverdict-mcp-setup
+(Get-Command codeverdict-mcp).Source
 ```
 
 ## Configure the client
@@ -22,16 +22,16 @@ Use the absolute executable path printed above. Replace the example repository w
 ```json
 {
   "mcpServers": {
-    "repolens": {
-      "command": "C:/projects/RepoLens-AI/.venv/Scripts/repolens-mcp.exe",
+    "codeverdict": {
+      "command": "C:/projects/CodeVerdict/.venv/Scripts/codeverdict-mcp.exe",
       "args": [],
-      "env": {"REPOLENS_ALLOWED_REPOS": "pypa/sampleproject"}
+      "env": {"CODEVERDICT_ALLOWED_REPOS": "pypa/sampleproject"}
     }
   }
 }
 ```
 
-On Linux or macOS use the absolute path ending in .venv/bin/repolens-mcp. If the model is in a custom directory, set REPOLENS_MODELS for setup and in the client environment. The process needs access to Docker on PATH. Do not pass API keys. Starting the command directly waits for JSON-RPC input.
+On Linux or macOS use the absolute path ending in .venv/bin/codeverdict-mcp. If the model is in a custom directory, set CODEVERDICT_MODELS for setup and in the client environment. The process needs access to Docker on PATH. Do not pass API keys. Starting the command directly waits for JSON-RPC input.
 
 ## First review
 

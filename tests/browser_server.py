@@ -4,16 +4,26 @@ import os
 import tempfile
 import threading
 import time
+from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 import uvicorn
+from codeverdict.parsing import parse
 from fastapi.responses import RedirectResponse
-from test_web import SHA, auth, fixture_db, load, main, scanner, web, worker
+from test_web import SHA, SOURCE, auth, fixture_db, load, main, scanner, web, worker
+
+
+def pinned_fixture(url, sha, on_source):
+    snap = load(url, sha, on_source)
+    snap["tree"] = "b" * 40
+    snap["files"][0].update(parse("app.py", SOURCE))
+    return snap
 
 
 def process():
     while True:
-        if not worker.work(load, scanner):
+        if not worker.work(pinned_fixture, scanner):
             time.sleep(0.15)
 
 
@@ -40,5 +50,15 @@ if __name__ == "__main__":
     auth.engine = web.engine = worker.engine = fixture_db(temp.name + "/browser.db")
     auth.identity = lambda code, verifier: (int(code), "test-user")
     web.resolve = lambda url, ref: (123, "owner/demo", "main", SHA)
-    threading.Thread(target=process, daemon=True).start()
-    uvicorn.run(main.app, host="127.0.0.1", port=8000, access_log=False)
+    web.public_repositories = lambda *_: {
+        "items": [
+            {"name": "example", "default_branch": "main", "homepage": "https://example.org"},
+            {"name": "second", "default_branch": "dev", "homepage": None},
+        ],
+        "more": False,
+    }
+    with (
+        patch.object(Path, "home", return_value=Path(temp.name)),
+    ):
+        threading.Thread(target=process, daemon=True).start()
+        uvicorn.run(main.app, host="127.0.0.1", port=8000, access_log=False)
