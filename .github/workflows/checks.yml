@@ -1,29 +1,48 @@
-name: CodeVerdict SDK dependency check
-on:
-  push:
-    branches: [test/vercel-sandbox]
+name: CodeVerdict sandbox boot
+on: [push]
 permissions: {contents: read}
 jobs:
-  lock:
+  sandbox:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
-      - working-directory: frontend
+      - name: Exercise cold start, authenticated proxy and persistent restart
+        env:
+          APP_ORIGIN: https://site.example.org
+          GITHUB_CLIENT_ID: fixture
+          GITHUB_CLIENT_SECRET: fixture
         run: |
-          npm install --ignore-scripts --package-lock-only --save-exact --no-fund --no-audit @vercel/sandbox@5.4.1
-          npm ci --ignore-scripts --no-fund --no-audit
-          node --input-type=module -e "import { Sandbox } from '@vercel/sandbox'; console.log('SDK',typeof Sandbox.getOrCreate)"
-          python - <<'PY'
-          import base64, gzip, json
-          for file in ["package.json", "package-lock.json"]:
-              with open(file,"rb") as f:
-                  data=f.read()
-              assert not any('resolved' in v and not v["resolved"].startswith("https://registry.npmjs.org/") for v in json.loads(data).get("packages",{}).values())
-              msg=base64.b64encode(gzip.compress(data)).decode()
-              for pos in range(0,len(msg),1950):
-                  print('lock-content',file,msg[pos:pos+1950])
-          PY
+          cd frontend
+          CODEVERDICT_BUILD_SANDBOX=1 node scripts/pack-sandbox.mjs
+          archive="$PWD/sandbox-runtime.tgz"
+          mkdir "$RUNNER_TEMP/payload"
+          cd "$RUNNER_TEMP/payload"
+          tar -xzf "$archive"
+          test -z "$(find . -name '.env*')"
+          export CODEVERDICT_PROXY_TOKEN="$(openssl rand -hex 32)"
+          boot() {
+            sudo --preserve-env=APP_ORIGIN,GITHUB_CLIENT_ID,GITHUB_CLIENT_SECRET,CODEVERDICT_PROXY_TOKEN \
+              bash release/sandbox/start.sh "$(sha256sum "$archive" | cut -d' ' -f1)"
+          }
+          boot
+          url=http://127.0.0.1:8000/api/v1
+          curl -fsS "$url/ready" | grep '"worker":true'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$url/auth/session")" = 403
+          curl -fsS -H "x-codeverdict-proxy: $CODEVERDICT_PROXY_TOKEN" -o /dev/null -w '%{redirect_url}' \
+            "$url/auth/github" | grep -q '^https://github.com/login/oauth/authorize?'
+          docker exec cv-db psql -U codeverdict -c "CREATE TABLE resume_check AS SELECT 42 AS value"
+          docker stop -t 2 cv-api cv-worker cv-db cv-vectors
+          boot
+          docker exec cv-db psql -U codeverdict -Atc "SELECT value FROM resume_check" | grep -x 42
+          curl -fsS "$url/ready" | grep '"worker":true'
+      - if: failure()
+        run: |
+          docker ps -a
+          for service in cv-api cv-worker; do
+            docker top "$service" || true
+          done
+          docker run --rm cv-service:1 python -c 'import codeverdict_api.worker, codeverdict_api.main'

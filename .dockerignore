@@ -10,6 +10,7 @@ backend/**
 !frontend/
 frontend/**
 !frontend/app/**
+!frontend/scripts/pack-sandbox.mjs
 !frontend/components/**
 !frontend/package.json
 !frontend/package-lock.json
