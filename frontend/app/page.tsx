@@ -686,9 +686,20 @@ export default function Home() {
       .then((x) => {
         csrf = x.csrf || "";
         session(x);
+        const reason = new URLSearchParams(location.search).get("signin");
+        if (!x.login && reason) {
+          window.history.replaceState(null, "", location.pathname);
+          error(
+            reason === "unavailable"
+              ? "The review service is starting or has reached its free usage limit. Please try again later."
+              : "GitHub sign-in expired or was cancelled. Please try again.",
+          );
+        }
       })
       .catch(() =>
-        error("Could not reach the review API. Start FastAPI and refresh."),
+        error(
+          "The review service is temporarily unavailable. Please refresh in a moment.",
+        ),
       );
   }, []);
   useEffect(() => {
@@ -751,10 +762,7 @@ export default function Home() {
         loading={!user}
         login={() => {
           if (user?.configured) location.assign(api + "/auth/github");
-          else
-            error(
-              "GitHub sign-in needs an OAuth client ID and secret. See the web setup guide in the README.",
-            );
+          else error("GitHub sign-in is being set up. Please try again later.");
         }}
       />
     );

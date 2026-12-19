@@ -4,7 +4,7 @@ CodeVerdict provides local command-line review and a [standalone MCP server](mcp
 
 ## Deploy CodeVerdict
 
-Use the [Vercel deployment guide](release/PUBLIC.md) for a Next.js frontend and an always-on Docker backend. Only the frontend folder belongs on Vercel. The local pilot below is for private testing. Public mode disables write integrations and requires an active scanner before queueing a review.
+Use the [Vercel Hobby guide](release/SANDBOX.md) for on-demand reviews, or the [separate Docker guide](release/PUBLIC.md) for an always-on backend. The local pilot below is for private testing. Public mode disables write integrations and requires an active scanner before queueing a review.
 
 ## Running the local dashboard on Windows
 
