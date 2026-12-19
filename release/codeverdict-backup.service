@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up CodeVerdict to a private local directory
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/codeverdict
+ExecStart=/opt/codeverdict/.venv/bin/python -m scripts.public backup
+UMask=0077

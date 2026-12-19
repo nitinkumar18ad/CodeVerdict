@@ -12,10 +12,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Verify commit integrity for offline sync
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test/vercel-public-release')
         run: |
           git fsck --full
-          for revision in HEAD; do
+          revisions=HEAD
+          if [ "$GITHUB_REF" = "refs/heads/test/vercel-public-release" ]; then
+            revisions=$(git rev-list --reverse --max-count=12 origin/main..HEAD)
+          fi
+          for revision in $revisions; do
             echo "git-commit-object $(git cat-file commit "$revision" | base64 -w0)"
           done
       - uses: actions/setup-python@v5
@@ -84,6 +88,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
         run: |
           npm ci --no-audit --no-fund
+          node --test tests/proxy.test.mjs
           npm run build
           if command -v google-chrome >/dev/null; then
             export TEST_CHROMIUM="$(command -v google-chrome)"

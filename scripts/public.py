@@ -97,6 +97,10 @@ def variables():
             "APPDATA",
             "LOCALAPPDATA",
             "PROGRAMDATA",
+            "PROGRAMFILES",
+            "PROGRAMFILES(X86)",
+            "PROGRAMW6432",
+            "ALLUSERSPROFILE",
             "TEMP",
             "TMP",
             "PATHEXT",
@@ -119,6 +123,27 @@ def variables():
         COMPOSE_PROJECT_NAME="codeverdict-public",
         RELEASE_TAG="public",
     )
+
+
+def worker_settings(env, destination):
+    """Write a limited file for a separate scanner service account."""
+    from tempfile import NamedTemporaryFile
+
+    keys = (
+        "POSTGRES_PORT",
+        "POSTGRES_DB",
+        "APP_DB_PASSWORD",
+        "GITHUB_CLIENT_ID",
+        "GITHUB_CLIENT_SECRET",
+    )
+    if any(not env[key].isalnum() for key in keys if key != "POSTGRES_DB"):
+        raise ValueError("Expected alphanumeric OAuth values and generated passwords")
+    with NamedTemporaryFile(
+        mode="w", encoding="utf8", dir=destination.parent, prefix=".env.", delete=False
+    ) as f:
+        for key in keys:
+            f.write(f"{key}={env[key]}\n")
+    Path(f.name).replace(destination)
 
 
 def verify(env):
@@ -152,6 +177,7 @@ def main():
             "check",
             "stage",
             "worker",
+            "worker-settings",
             "start",
             "status",
             "backup",
@@ -171,6 +197,9 @@ def main():
     def compose(*cmd):
         run(*COMPOSE, *cmd)
 
+    if action == "worker-settings":
+        worker_settings(env, ROOT / ".env.worker")
+        return
     if action == "worker":
         # Restart on failure. The worker drops credentials outside its allowlist.
         cmd = [PY, "scripts/worker.py", "--public", "--settings", str(SETTINGS)]

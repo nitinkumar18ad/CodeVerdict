@@ -58,28 +58,28 @@
 - [x] Run local 384-dimensional MiniLM embeddings and reuse content within an owner scope.
 - [x] Combine PostgreSQL full-text and Qdrant cosine rankings with reciprocal rank fusion. Include one import hop and source ranges.
 - [x] Test isolated owners, revisions, evidence, cache reuse and purge retries against live services.
-- [x] [Run 49972860112](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49972860112) measured 5/8 lexical, 8/8 semantic and 8/8 hybrid file hits at rank five. This synthetic smoke benchmark cannot establish production accuracy or distinguish semantic from hybrid quality. Repeat with held-out real projects during evaluation.
+- [x] [Run 49972860112](https://github.com/nitinkumar18ad/CodeVerdict/actions/runs/49972860112) measured 5/8 lexical, 8/8 semantic and 8/8 hybrid file hits at rank five. This synthetic smoke benchmark cannot establish production accuracy or distinguish semantic from hybrid quality. Repeat with held-out real projects during evaluation.
 
 ## Phase 4 checks
 
 - [x] Integrate isolated Ruff, Radon, ESLint and Gitleaks checks through the shared engine and CLI.
 - [x] Normalize findings, retain provenance, deduplicate rule hits and report complexity and coverage.
 - [x] Add fixture checks for tool failures, invalid locations, missing input, secret redaction, language support and the end-to-end CLI.
-- Require the scanner job in [CI](https://github.com/nitinkumar18ad/RepoLens-AI/actions/workflows/checks.yml) to pass before advancing. The Windows machine has no running Docker daemon.
+- Require the scanner job in [CI](https://github.com/nitinkumar18ad/CodeVerdict/actions/workflows/checks.yml) to pass before advancing. The Windows machine has no running Docker daemon.
 
 ## Phase 3 checks
 
 - [x] Implement public repository imports, immutable tree and blob verification, exclusions and limits.
 - [x] Extract symbols and import references with Tree-sitter and report dependency and framework hints.
 - [x] Add mixed-language, malformed source, integrity, quota, path and size tests.
-- [x] Passed 23 tests and imported five Python files from pypa/sampleproject at 621e4974 in [CI run 49970603572](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49970603572).
+- [x] Passed 23 tests and imported five Python files from pypa/sampleproject at 621e4974 in [CI run 49970603572](https://github.com/nitinkumar18ad/CodeVerdict/actions/runs/49970603572).
 
 ## Phase 2 checks
 
 - [x] Created package layouts, dependency pins, FastAPI probes, local configuration, Compose, migration, vector initializer and CI.
 - [x] Built and installed three local packages without external dependencies. Engine tests, syntax compilation and Compose configuration validation passed.
 - [x] Installed pinned dependencies and passed pip check, Ruff and API tests on GitHub Actions.
-- [x] Verified PostgreSQL migration round trip, repeated Qdrant initialization and service readiness. All four live-suite tests passed in [run 49969588987](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/49969588987). Local Windows Docker execution remains unverified.
+- [x] Verified PostgreSQL migration round trip, repeated Qdrant initialization and service readiness. All four live-suite tests passed in [run 49969588987](https://github.com/nitinkumar18ad/CodeVerdict/actions/runs/49969588987). Local Windows Docker execution remains unverified.
 
 ## Phase 1 checklist
 

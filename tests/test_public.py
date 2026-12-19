@@ -134,6 +134,12 @@ def test_production_isolation(tmp_path, monkeypatch):
     monkeypatch.setenv("POSTGRES_DB", "development")
     monkeypatch.setenv("GITHUB_CLIENT_SECRET", "developer")
     data = public.variables()
+    worker_file = tmp_path / ".env.worker"
+    public.worker_settings(data, worker_file)
+    raw = worker_file.read_text()
+    assert "GITHUB_CLIENT_SECRET=fake" in raw
+    assert "APP_DB_PASSWORD=" in raw and "POSTGRES_PASSWORD" not in raw
+    assert "PROXY_TOKEN" not in raw
     assert data["POSTGRES_DB"] == "codeverdict"
     assert data["GITHUB_CLIENT_SECRET"] == "fake"
     assert data["COMPOSE_PROJECT_NAME"] == "codeverdict-public"

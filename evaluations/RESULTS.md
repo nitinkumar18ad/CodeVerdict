@@ -2,7 +2,7 @@
 
 **Keep static review as the default.** It found 8 of 13 labeled issues without flagging a clean case. Adding scripted responses caught more issues, but repeated some scanner findings. This test measures how CodeVerdict handles evidence and findings.
 
-[Measured run](https://github.com/nitinkumar18ad/RepoLens-AI/actions/runs/50074047827) · [Raw results](results.json) · [Reproduction instructions](README.md) · [Cases and labels](cases.json)
+[Measured run](https://github.com/nitinkumar18ad/CodeVerdict/actions/runs/50074047827) · [Raw results](results.json) · [Reproduction instructions](README.md) · [Cases and labels](cases.json)
 
 The frozen run at commit `420d72294aee589a9c795222d5271ab61b7d3030` included 12 positive cases with 13 labels and 7 clean controls. All 95 case runs completed, with zero retries and zero failures. The same 19 cases were used in each row. A and B are scripted variants. The hybrid rows include static results.
 

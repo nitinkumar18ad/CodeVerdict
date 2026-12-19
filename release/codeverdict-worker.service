@@ -1,0 +1,17 @@
+[Unit]
+Description=CodeVerdict isolated scanner
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/codeverdict
+ExecStart=/opt/codeverdict/.venv/bin/python scripts/worker.py --public --settings %h/.config/codeverdict/worker.env
+Environment=DOCKER_HOST=unix://%t/docker.sock
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target
