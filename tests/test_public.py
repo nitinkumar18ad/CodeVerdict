@@ -34,6 +34,7 @@ def test_strict_origin(host):
 def test_gate_and_readiness(monkeypatch):
     db = fixture_db()
     monkeypatch.setattr(main, "engine", db)
+    monkeypatch.setattr(main.auth, "engine", db)
     monkeypatch.setattr(worker, "engine", db)
     monkeypatch.setattr(main, "database_ready", lambda: True)
     monkeypatch.setattr(main, "vector_ready", lambda: True)
@@ -109,3 +110,35 @@ def test_throttle_and_origin_token(monkeypatch):
     operations.validate_token("b" * 64)
     with pytest.raises(ValueError):
         operations.validate_token("short")
+
+
+def test_production_isolation(tmp_path, monkeypatch):
+    from scripts import public
+
+    settings = tmp_path / ".env.public"
+    monkeypatch.setattr(public, "SETTINGS", settings)
+    public.initialize()
+    with pytest.raises(ValueError):
+        public.initialize()
+    with pytest.raises(ValueError):
+        public.variables()
+    s = settings.read_text()
+    for k, v in dict(
+        API_DOMAIN="api.example.org",
+        APP_ORIGIN="https://app.example.org",
+        GITHUB_CLIENT_ID="fixture",
+        GITHUB_CLIENT_SECRET="fake",
+    ).items():
+        s = s.replace(k + "=", k + "=" + v)
+    settings.write_text(s)
+    monkeypatch.setenv("POSTGRES_DB", "development")
+    monkeypatch.setenv("GITHUB_CLIENT_SECRET", "developer")
+    data = public.variables()
+    assert data["POSTGRES_DB"] == "codeverdict"
+    assert data["GITHUB_CLIENT_SECRET"] == "fake"
+    assert data["COMPOSE_PROJECT_NAME"] == "codeverdict-public"
+    assert data["POSTGRES_PORT"] == "55433" and data["QDRANT_PORT"] == "56334"
+    with pytest.raises(ValueError):
+        public.validate(dict(data, API_DOMAIN="app.example.org"))
+    with pytest.raises(ValueError):
+        public.validate(dict(data, API_DOMAIN="app.example.org/path"))

@@ -36,6 +36,8 @@ def configured():
 
 def session(request: Request):
     token = request.cookies.get(COOKIE, "")
+    if not token:
+        raise HTTPException(401, "Sign in to continue")
     with engine.connect() as db:
         row = (
             db.execute(
@@ -44,8 +46,6 @@ def session(request: Request):
             )
             .mappings()
             .first()
-            if token
-            else None
         )
     if not row:
         raise HTTPException(401, "Sign in to continue")

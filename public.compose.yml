@@ -12,7 +12,7 @@ services:
       CODEVERDICT_PUBLIC: "1"
       CODEVERDICT_PROXY_TOKEN: ${CODEVERDICT_PROXY_TOKEN:?Run scripts/configure.py}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8001:8000"
   web:
     profiles: [pilot]
   edge:

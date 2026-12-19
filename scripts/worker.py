@@ -30,7 +30,9 @@ def main():
     parser.add_argument("--public", action="store_true")
     parser.add_argument("--settings", default=".env")
     args = parser.parse_args()
-    settings = {**dotenv_values(args.settings, interpolate=False), **os.environ}
+    settings = {**os.environ, **dotenv_values(args.settings, interpolate=False)}
+    if args.public and not settings.get("APP_DB_PASSWORD"):
+        raise ValueError("Missing restricted database password")
     config = environment(settings, args.public)
     keep = {
         "PATH",

@@ -118,6 +118,32 @@ jobs:
             test "$(docker exec "$id" id -u)" != 0
           done
           python -m scripts.release_demo
+      - name: Test the public API and restricted worker on loopback
+        env:
+          RELEASE_TAG: ${{ github.sha }}
+          APP_ORIGIN: https://site.example.org
+          API_DOMAIN: api.example.org
+          GITHUB_CLIENT_ID: fixture
+          GITHUB_CLIENT_SECRET: fixture
+        run: |
+          python - <<'PY'
+          from dotenv import dotenv_values
+          from pathlib import Path
+          import os
+          values = dotenv_values(".env")
+          Path(".env.worker").write_text("APP_DB_PASSWORD=" + values["APP_DB_PASSWORD"] + "\n")
+          PY
+          python scripts/worker.py --public --settings .env.worker &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          docker compose -f docker-compose.yml -f release.compose.yml -f public.compose.yml \
+            up --wait --wait-timeout 140 -d api
+          python - <<'PY'
+          import os
+          from dotenv import dotenv_values
+          from scripts.public import verify
+          verify({**dotenv_values(".env"), **os.environ})
+          PY
       - if: failure() && hashFiles('.env') != ''
         run: docker compose -f docker-compose.yml -f release.compose.yml logs --tail 40 api web
       - if: always() && hashFiles('.env') != ''
