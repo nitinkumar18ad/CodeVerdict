@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 7
     steps:
       - name: Verify public DNS, HTTPS, frontend and GitHub sign-in redirect
         run: |
@@ -34,6 +34,28 @@ jobs:
                   assert fields["client_id"] == ["Ov23li7CgEBmmkFj5lvQ"]
                   assert all(flag in r.getheader("Set-Cookie") for flag in ["Secure","HttpOnly","SameSite=Lax"])
                   print("GitHub client, callback, read scope and PKCE verified")
+                  # Use only our new anonymous cookie. Exercise the negative callback
+                  # without a user, authorization grant, or real GitHub credentials.
+                  from urllib.parse import urlencode
+                  import time
+                  start = time.monotonic()
+                  conn = HTTPSConnection(host, timeout=325)
+                  callback = "/api/v1/auth/github/callback?" + urlencode({
+                      "state": fields["state"][0], "code": "invalid-test-fixture"
+                  })
+                  conn.request("GET", callback, headers={
+                      "Cookie": r.getheader("Set-Cookie").split(";")[0],
+                      "User-Agent":"CodeVerdict-Site-Check/1.0",
+                  })
+                  response = conn.getresponse()
+                  print("Callback status and duration:", response.status, round(time.monotonic()-start,1))
+                  assert "codeverdict_session=" not in response.getheader("Set-Cookie","")
+                  assert response.status == 303
+                  location = urlsplit(response.getheader("Location"))
+                  assert location.hostname == host
+                  reason = parse_qs(location.query).get("signin",[""])[0]
+                  print("Result:", reason if reason in ("unavailable","retry","setup","starting","busy") else "other")
+                  assert reason == "retry", "Callback did not reach its normal rejection path"
               else:
                   assert dest.netloc == "codeverdict.nitinkumar.dev"
           PY
