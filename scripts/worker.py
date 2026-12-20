@@ -18,6 +18,8 @@ def environment(settings, public):
             config[key] = settings[key]
     if public:
         config["CODEVERDICT_PUBLIC"] = "1"
+        if settings.get("CODEVERDICT_VERCEL_SANDBOX") == "1":
+            config["CODEVERDICT_VERCEL_SANDBOX"] = "1"
         for key in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"):
             if not settings.get(key, "").strip():
                 raise ValueError("Public worker needs the GitHub OAuth credentials")

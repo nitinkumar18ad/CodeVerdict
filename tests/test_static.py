@@ -149,3 +149,43 @@ def test_cli_pipeline(monkeypatch, capsys):
     report = json.loads(capsys.readouterr().out)
     assert report["status"] == "complete"
     assert report["findings"][0]["rule"] == "unused-import"
+
+
+def test_threaded_scanner_limits_are_opt_in_and_bounded(tmp_path, monkeypatch):
+    from codeverdict.static import scanner_limits
+    monkeypatch.delenv("CODEVERDICT_VERCEL_SANDBOX", raising=False)
+    kind = tmp_path / "cgroup.type"
+    cpus = tmp_path / "cpuset.cpus.effective"
+    kind.write_text("threaded\n")
+    cpus.write_text("2-3,5\n")
+    standard = ["--memory=512m", "--cpus=1", "--pids-limit=64"]
+    assert scanner_limits(tmp_path) == standard
+    monkeypatch.setenv("CODEVERDICT_VERCEL_SANDBOX", "1")
+    limits = scanner_limits(tmp_path)
+    assert "--cpuset-cpus=2" in limits and "--pids-limit=64" in limits
+    assert "data=402653184:402653184" in limits and "cpu=25:25" in limits
+    assert "NODE_OPTIONS=--jitless --max-old-space-size=224" in limits
+    cpus.write_text("")
+    with pytest.raises(RuntimeError):
+        scanner_limits(tmp_path)
+    kind.write_text("domain\n")
+    assert scanner_limits(tmp_path) == standard
+
+
+@LIVE
+@pytest.mark.skipif(not hasattr(os, "sched_getaffinity"), reason="Requires Linux affinity")
+def test_threaded_worker_scans_all_modes(tmp_path, monkeypatch):
+    from codeverdict import static
+    (tmp_path / "cgroup.type").write_text("threaded\n")
+    (tmp_path / "cpuset.cpus.effective").write_text(str(min(os.sched_getaffinity(0))))
+    monkeypatch.setenv("CODEVERDICT_VERCEL_SANDBOX", "1")
+    limits = static.scanner_limits(tmp_path)
+    monkeypatch.setattr(static, "scanner_limits", lambda: limits)
+    for ext in ("js", "jsx", "ts", "tsx", "py", "manifest"):
+        source = b"import os" if ext == "py" else b"{}" if ext == "manifest" else b"debugger;"
+        result = static.sandbox(ext, source)
+        assert result["gitleaks"] == []
+        if ext == "py":
+            assert result["ruff"][0][0] == "F401" and result["radon"] == []
+        elif ext != "manifest":
+            assert result["eslint"][0][0] == "no-debugger"

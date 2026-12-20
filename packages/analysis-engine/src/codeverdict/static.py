@@ -6,7 +6,7 @@ import os
 import subprocess
 import uuid
 from collections import Counter
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
@@ -76,13 +76,36 @@ def scanner_environment():
     return {k:v for k,v in os.environ.items() if k.upper() in allowed or k.startswith("DOCKER_")}
 
 
+def scanner_limits(cgroup=Path("/sys/fs/cgroup")):
+    """Use container-wide quotas by default, including all non-Sandbox workers."""
+    standard = ["--memory=512m", "--cpus=1", "--pids-limit=64"]
+    if os.getenv("CODEVERDICT_VERCEL_SANDBOX") != "1":
+        return standard
+    kind = cgroup / "cgroup.type"
+    if not kind.exists() or kind.read_text().strip() != "threaded":
+        return standard
+
+    # The threaded cgroup in a Vercel microVM rejects Docker's CFS and memory
+    # quotas. Bind to one allowed CPU and cap process data, time and PID usage.
+    # V8's JIT reserves a large address range even when linting tiny files.
+    first = (cgroup / "cpuset.cpus.effective").read_text().strip().split(",")[0].split("-")[0]
+    if not first.isascii() or not first.isdecimal():
+        raise RuntimeError("No usable CPU in the scanner cgroup")
+    return [
+        "--cpuset-cpus=" + first, "--pids-limit=64",
+        "--ulimit", "data=402653184:402653184",
+        "--ulimit", "cpu=25:25", "--ulimit", "core=0:0",
+        "--env", "NODE_OPTIONS=--jitless --max-old-space-size=224",
+    ]
+
+
 def sandbox(ext: str, source: bytes) -> dict:
     if ext not in {"py", "js", "jsx", "ts", "tsx", "manifest"}:
         raise ValueError("Unsupported file type")
     name = "codeverdict-" + uuid.uuid4().hex
     args = ["docker", "run", "--rm", "--pull=never", "--name", name, "--network=none",
             "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-            "--user=65532:65532", "--memory=512m", "--cpus=1", "--pids-limit=64",
+            "--user=65532:65532", *scanner_limits(),
             "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m", "-i", IMAGE, ext]
     try:
         proc = subprocess.run(args, input=source, capture_output=True, timeout=35, check=True,

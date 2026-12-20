@@ -16,6 +16,8 @@ The first valid GitHub callback starts a named Sandbox. Installation and image b
 
 Only port 8000 is exposed. Application requests require a server-derived proxy credential and FastAPI validates session ownership. GitHub sign-in is read-only. The Docker socket is available only to the trusted worker. Repository files go to network-disabled scanners via stdin. CodeVerdict does not run the submitted project's build scripts.
 
+On a threaded cgroup v2 Sandbox, Docker rejects container-wide memory and CPU quotas. CodeVerdict pins each scan to one CPU, caps the container at 64 processes, and sets per-process limits of 384 MiB of data and 25 CPU seconds. ESLint runs without JIT and with a 224 MiB old-space limit. The worker still enforces the 35-second wall-clock timeout. Per-process data limits are different from a total memory cap. Other hosts retain the original 512 MiB container quota and one-CPU quota.
+
 PostgreSQL and Qdrant store data under `/var/lib/codeverdict` inside `codeverdict-web`. Vercel snapshots the filesystem on stop. The service retains one snapshot without a scheduled expiration. **Deleting the sandbox or losing its snapshot can erase review history.** This is not a backup service. For durable offsite backups and an always-on host use the [separate Docker deployment](PUBLIC.md).
 
 For an emergency stop, remove the production OAuth credentials from the project, redeploy, revoke the OAuth secret on GitHub and stop the sandbox. Keep its snapshot if you need the database. Never paste secret values, user sessions or OAuth codes into logs or support messages.

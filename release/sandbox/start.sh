@@ -11,7 +11,11 @@ for i in {1..35}; do
 done
 docker info >/dev/null
 release=$(printf '%s\n' "$1" "$APP_ORIGIN" "$GITHUB_CLIENT_ID" "$CODEVERDICT_PROXY_TOKEN" | sha256sum)
-ready() { curl --max-time 5 -fsS http://127.0.0.1:8000/api/v1/ready >/dev/null 2>&1; }
+ready() {
+  # A previous worker's heartbeat may still be fresh during a restart.
+  docker top cv-worker -eo comm 2>/dev/null | grep -q '^python' &&
+    curl --max-time 5 -fsS http://127.0.0.1:8000/api/v1/ready >/dev/null 2>&1
+}
 if [[ "$(cat "$state/current" 2>/dev/null || true)" == "$release" ]] && ready; then
   exit 0
 fi
@@ -69,7 +73,7 @@ docker run -d "${safe[@]}" --name cv-worker --group-add "$(stat -c %g /var/run/d
 docker run -d "${safe[@]}" --name cv-api cv-service:1
 # Set OAuth secrets just for the server processes. Keep them out of container configuration.
 common=(-e GITHUB_CLIENT_ID -e GITHUB_CLIENT_SECRET -e POSTGRES_PORT)
-docker exec -d "${common[@]}" -e APP_DB_PASSWORD cv-worker python scripts/worker.py --public --settings /dev/null
+docker exec -d "${common[@]}" -e APP_DB_PASSWORD -e CODEVERDICT_VERCEL_SANDBOX=1 cv-worker python scripts/worker.py --public --settings /dev/null
 docker exec -d "${common[@]}" -e CODEVERDICT_PROXY_TOKEN -e APP_ORIGIN -e POSTGRES_USER \
   -e POSTGRES_PASSWORD -e QDRANT_PORT -e CODEVERDICT_RELEASE -e CODEVERDICT_PUBLIC \
   cv-api python -m uvicorn codeverdict_api.main:app --host 0.0.0.0 --port 8000 \
