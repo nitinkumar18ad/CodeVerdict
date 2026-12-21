@@ -5,7 +5,6 @@ import re
 from collections import Counter, defaultdict
 from pathlib import PurePosixPath
 
-
 from codeverdict.formats import check_text
 from codeverdict.imports import dependencies
 from codeverdict.parsing import syntax_tree
@@ -169,7 +168,8 @@ def inspect_source(entry, data, bodies, record):
             if span > 80 and name:
                 record(path, "long-function", line)
             if name and body and span >= 8 and 150 <= body.end_byte - body.start_byte <= 32768:
-                key = (language, hashlib.sha256(body.text).digest())
+                original = data[body.start_byte:body.end_byte]
+                key = (language, hashlib.sha256(original).digest())
                 if key in bodies:
                     record(path, "duplicate-body", line)
                 else:

@@ -39,7 +39,7 @@ def syntax_tree(path: str, data: bytes):
     while stack:
         node = stack.pop()
         parent = node.parent
-        if node.is_error and parent is not None and data[node.start_byte:node.start_byte + 1] == b"&":
+        if node.is_error and parent is not None and data.startswith(b"&", node.start_byte):
             text = parent.type == "jsx_element"
             attribute = (parent.type == "string" and parent.parent is not None
                          and parent.parent.type == "jsx_attribute")
