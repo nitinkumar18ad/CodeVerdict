@@ -74,7 +74,7 @@ docker run -d "${safe[@]}" --name cv-api cv-service:1
 # Set OAuth secrets just for the server processes. Keep them out of container configuration.
 common=(-e GITHUB_CLIENT_ID -e GITHUB_CLIENT_SECRET -e POSTGRES_PORT)
 docker exec -d "${common[@]}" -e APP_DB_PASSWORD -e CODEVERDICT_VERCEL_SANDBOX=1 cv-worker python scripts/worker.py --public --settings /dev/null
-docker exec -d "${common[@]}" -e CODEVERDICT_PROXY_TOKEN -e APP_ORIGIN -e POSTGRES_USER \
+docker exec -d "${common[@]}" -e CODEVERDICT_PROXY_TOKEN -e CODEVERDICT_VERCEL_SANDBOX=1 -e APP_ORIGIN -e POSTGRES_USER \
   -e POSTGRES_PASSWORD -e QDRANT_PORT -e CODEVERDICT_RELEASE -e CODEVERDICT_PUBLIC \
   cv-api python -m uvicorn codeverdict_api.main:app --host 0.0.0.0 --port 8000 \
   --no-access-log --no-server-header --no-proxy-headers --limit-concurrency 64

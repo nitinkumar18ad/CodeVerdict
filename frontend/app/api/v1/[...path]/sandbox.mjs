@@ -30,8 +30,10 @@ export function proxyKey(secret) {
     .update("codeverdict/sandbox-proxy/v1")
     .digest("hex");
 }
-async function sdk(options) {
+async function sdk(options, existing) {
   const { Sandbox } = await import("@vercel/sandbox");
+  // getOrCreate can silently replace a VM whose snapshot has disappeared.
+  if (existing) return Sandbox.get({ name: options.name, resume: true });
   return Sandbox.getOrCreate(options);
 }
 async function bundle() {
@@ -63,7 +65,7 @@ export async function startSandbox(env, get = sdk, pack = bundle) {
     ports: [8000],
     snapshotExpiration: 0,
     keepLastSnapshots: { count: 1, expiration: 0, deleteEvicted: true },
-  });
+  }, Boolean(env.CRON_SECRET));
   const origin = sandbox.domain(8000);
   if (!/^https:\/\/[a-z0-9.-]+$/.test(origin))
     throw new Error("Invalid sandbox domain");
@@ -90,6 +92,7 @@ export async function startSandbox(env, get = sdk, pack = bundle) {
     CODEVERDICT_PROXY_TOKEN: token,
   });
   return {
+    sandbox,
     origin,
     token,
     until: Math.min(

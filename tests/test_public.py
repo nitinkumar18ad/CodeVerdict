@@ -148,3 +148,25 @@ def test_production_isolation(tmp_path, monkeypatch):
         public.validate(dict(data, API_DOMAIN="app.example.org"))
     with pytest.raises(ValueError):
         public.validate(dict(data, API_DOMAIN="app.example.org/path"))
+
+
+def test_hobby_rolling_budget(monkeypatch):
+    monkeypatch.setattr(operations, "HOBBY", True)
+    db = fixture_db()
+    with db.begin() as conn:
+        conn.execute(
+            text("INSERT INTO web_workers VALUES('primary',:now,1)"), dict(now=int(time.time()))
+        )
+        now = time.time_ns()
+        conn.execute(
+            text("INSERT INTO web_usage VALUES (1,'review',:t)"),
+            [{"t": now - 7200 * 10**9}] * (operations.HOBBY_REVIEWS_PER_DAY - 1),
+        )
+        operations.admit(conn, 1, "review", public=True)
+        with pytest.raises(HTTPException) as error:
+            operations.admit(conn, 2, "review", public=True)
+        assert error.value.status_code == 429
+        assert 79190 <= int(error.value.headers["Retry-After"]) <= 79200
+        operations.admit(conn, 2, "github", public=True)
+        conn.execute(text("UPDATE web_usage SET created=0 WHERE created<:t"), {"t": now})
+        operations.admit(conn, 2, "review", public=True)

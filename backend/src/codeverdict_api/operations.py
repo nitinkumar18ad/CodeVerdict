@@ -11,7 +11,10 @@ from sqlalchemy import text
 
 PUBLIC = os.getenv("CODEVERDICT_PUBLIC") == "1"
 TTL = 90
+HOBBY = os.getenv("CODEVERDICT_VERCEL_SANDBOX") == "1"
 QUEUE_CAP = 24
+HOBBY_QUEUE_CAP = 4
+HOBBY_REVIEWS_PER_DAY = 30
 LIMITS = {"review": (10, 100), "github": (60, 1500)}
 
 
@@ -76,11 +79,27 @@ def admit(db, owner, action, *, public):
         )
     now = time.time_ns()
     since = now - 3600 * 10**9
-    params = dict(o=owner, action=action, since=since, now=now)
-    db.execute(text("DELETE FROM web_usage WHERE action=:action AND created<=:since"), params)
+    limited = public and HOBBY and action == "review"
+    cutoff = now - 86400 * 10**9 if limited else since
+    params = dict(o=owner, action=action, since=since, now=now, cutoff=cutoff)
+    db.execute(text("DELETE FROM web_usage WHERE action=:action AND created<=:cutoff"), params)
+    if limited:
+        count, first = db.execute(
+            text("SELECT count(*), min(created) FROM web_usage WHERE action='review'")
+        ).one()
+        if count >= HOBBY_REVIEWS_PER_DAY:
+            retry = max(1, (first - cutoff + 10**9 - 1) // 10**9)
+            raise HTTPException(
+                429,
+                "Daily review capacity reached. Saved reports are still available.",
+                headers={"Retry-After": str(retry)},
+            )
     per_owner, global_limit = LIMITS[action]
     used = db.scalar(
-        text("SELECT count(*) FROM web_usage WHERE action=:action AND owner=:o"), params
+        text(
+            "SELECT count(*) FROM web_usage WHERE action=:action AND owner=:o AND created>:since"
+        ),
+        params,
     )
     if used >= per_owner:
         raise HTTPException(
@@ -91,7 +110,10 @@ def admit(db, owner, action, *, public):
         )
     if public:
         if (
-            db.scalar(text("SELECT count(*) FROM web_usage WHERE action=:action"), params)
+            db.scalar(
+                text("SELECT count(*) FROM web_usage WHERE action=:action AND created>:since"),
+                params,
+            )
             >= global_limit
         ):
             raise HTTPException(429, "Service at capacity. Try again later.")
@@ -100,7 +122,9 @@ def admit(db, owner, action, *, public):
                 raise HTTPException(503, "Review worker unavailable. Try again shortly.")
             if (
                 db.scalar(text("SELECT count(*) FROM web_runs WHERE state IN ('queued','running')"))
-                >= QUEUE_CAP
+                >= (HOBBY_QUEUE_CAP if HOBBY else QUEUE_CAP)
             ):
-                raise HTTPException(429, "Review queue full. Try again later.")
+                raise HTTPException(
+                    429, "Review queue full. Try again later.", headers={"Retry-After": "60"}
+                )
     db.execute(text("INSERT INTO web_usage(owner,action,created) VALUES (:o,:action,:now)"), params)

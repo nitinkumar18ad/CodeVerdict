@@ -43,6 +43,11 @@ async function request(
   }));
   if (!r.ok) {
     if (r.status === 401) location.reload();
+    const retry = Number(r.headers.get("retry-after"));
+    if ((r.status === 429 || r.status === 503) && retry > 0 && retry <= 86400) {
+      const time = new Date(Date.now() + retry * 1000).toLocaleString();
+      throw Error((value.message || "Service busy.") + " Try again after " + time + ".");
+    }
     throw Error(value.message || "Request failed");
   }
   return value;
@@ -1025,6 +1030,7 @@ export default function Home() {
               <div className="box">
                 <p>
                   Remove this repository and all its reviews from CodeVerdict?
+                  Copies may remain in up to seven daily backups.
                   GitHub stays unchanged.
                 </p>
                 <div className="row">

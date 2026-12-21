@@ -131,3 +131,15 @@ test("a failed boot never poisons subsequent retries", async () => {
   await assert.rejects(connect(env), /paused/);
   assert.equal((await connect(env)).origin, "ok");
 });
+
+test("a backed-up deployment must not recreate a missing database", async () => {
+  const get = async (options, existing) => {
+    assert.equal(options.name, "codeverdict-web");
+    assert.equal(existing, true);
+    throw new Error("snapshot unavailable");
+  };
+  await assert.rejects(
+    startSandbox({ ...env, CRON_SECRET: "fixture" }, get, async () => Buffer.from("stub")),
+    /snapshot unavailable/,
+  );
+});

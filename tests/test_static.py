@@ -165,6 +165,8 @@ def test_threaded_scanner_limits_are_opt_in_and_bounded(tmp_path, monkeypatch):
     assert "--cpuset-cpus=2" in limits and "--pids-limit=64" in limits
     assert "data=402653184:402653184" in limits and "cpu=25:25" in limits
     assert "NODE_OPTIONS=--jitless --max-old-space-size=224" in limits
+    kind.write_text("domain threaded\n")
+    assert scanner_limits(tmp_path) == limits
     cpus.write_text("")
     with pytest.raises(RuntimeError):
         scanner_limits(tmp_path)

@@ -82,7 +82,7 @@ def scanner_limits(cgroup=Path("/sys/fs/cgroup")):
     if os.getenv("CODEVERDICT_VERCEL_SANDBOX") != "1":
         return standard
     kind = cgroup / "cgroup.type"
-    if not kind.exists() or kind.read_text().strip() != "threaded":
+    if not kind.exists() or kind.read_text().strip() not in {"threaded", "domain threaded"}:
         return standard
 
     # The threaded cgroup in a Vercel microVM rejects Docker's CFS and memory

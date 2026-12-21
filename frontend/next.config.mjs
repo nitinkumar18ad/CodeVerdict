@@ -1,7 +1,10 @@
 export default {
   ...(process.env.CODEVERDICT_STANDALONE === "1" ? {output: "standalone"} : {}),
   serverExternalPackages: ["@vercel/sandbox"],
-  outputFileTracingIncludes: {"/api/v1/**":["./sandbox-runtime.tgz"]},
+  outputFileTracingIncludes: {
+    "/api/v1/**": ["./sandbox-runtime.tgz"],
+    "/api/v1/maintenance": ["./sandbox-runtime.tgz", "./scripts/backup.sh"],
+  },
   devIndicators: false,
   async headers() {
     return [{

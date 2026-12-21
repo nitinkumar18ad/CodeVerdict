@@ -83,6 +83,7 @@ async def failure(request, exc):
             retryable=status >= 500 or status == 429,
         ),
         status_code=status,
+        headers=exc.headers if isinstance(exc, HTTPException) else None,
     )
 
 
