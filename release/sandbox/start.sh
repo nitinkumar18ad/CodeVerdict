@@ -13,7 +13,7 @@ docker info >/dev/null
 release=$(printf '%s\n' "$1" "$APP_ORIGIN" "$GITHUB_CLIENT_ID" "$CODEVERDICT_PROXY_TOKEN" | sha256sum)
 ready() {
   # A previous worker's heartbeat may still be fresh during a restart.
-  docker top cv-worker -eo comm 2>/dev/null | grep -q '^python' &&
+  docker top cv-worker -eo pid,comm 2>/dev/null | awk '$2 ~ /^python/ {alive=1} END {exit !alive}' &&
     curl --max-time 5 -fsS http://127.0.0.1:8000/api/v1/ready >/dev/null 2>&1
 }
 if [[ "$(cat "$state/current" 2>/dev/null || true)" == "$release" ]] && ready; then
