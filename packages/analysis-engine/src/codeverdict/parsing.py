@@ -24,10 +24,43 @@ KINDS = {
 }
 
 
+def syntax_tree(path: str, data: bytes):
+    grammar = "tsx" if path.lower().endswith(".tsx") else source_language(path)
+    parser = Parser(GRAMMARS[grammar])
+    root = parser.parse(data).root_node
+    if not root.has_error or grammar not in {"tsx", "javascript"}:
+        return root
+
+    # Tree-sitter can interpret a literal ampersand as an incomplete HTML
+    # entity. Retry only JSX text and quoted JSX attributes. Never rewrite
+    # expressions, original source, line breaks, or byte offsets.
+    adjusted = None
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        parent = node.parent
+        if node.is_error and parent is not None and data[node.start_byte:node.start_byte + 1] == b"&":
+            text = parent.type == "jsx_element"
+            attribute = (parent.type == "string" and parent.parent is not None
+                         and parent.parent.type == "jsx_attribute")
+            if text or attribute:
+                fragment = data[node.start_byte:node.end_byte]
+                if not any(mark in fragment for mark in (b"{", b"}", b"<", b">")):
+                    if adjusted is None:
+                        adjusted = bytearray(data)
+                    adjusted[node.start_byte:node.end_byte] = fragment.replace(b"&", b" ")
+                    continue
+        stack.extend(child for child in node.named_children if child.has_error)
+    if adjusted is not None:
+        retry = parser.parse(bytes(adjusted)).root_node
+        if not retry.has_error:
+            return retry
+    return root
+
+
 def parse(path: str, data: bytes) -> dict:
     language = source_language(path)
-    grammar = "tsx" if path.lower().endswith(".tsx") else language
-    root = Parser(GRAMMARS[grammar]).parse(data).root_node
+    root = syntax_tree(path, data)
     symbols, imports, hints = [], [], []
     stack = [root]
     while stack:

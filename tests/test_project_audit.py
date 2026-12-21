@@ -169,3 +169,32 @@ def test_config_and_text_file_coverage():
 def test_supported_clean_text(path, source):
     assert text_format(path)
     assert not check_text(text_format(path), source)
+
+
+@pytest.mark.parametrize("ext", ["tsx", "jsx", "js"])
+def test_jsx_ampersands_are_text_and_preserve_source(ext):
+    from codeverdict.parsing import parse, syntax_tree
+
+    path = "src/Menu." + ext
+    source = (
+        'import link from "./link";\n'
+        'export function Menu() { return <a href="/?style=abc&family=Sans;600&display=swap">'
+        'Play & drift {link && link.name}</a> }\n'
+        'export function Next() { return 1 }'
+    ).encode()
+    entry = parse(path, source)
+    assert not entry["syntax_errors"]
+    assert entry["imports"][0]["module"] == "./link"
+    assert entry["symbols"][-1]["start_line"] == 3
+    assert syntax_tree(path, source).end_byte == len(source)
+    assert b"Play & drift" in source
+    report = project({path: source, "README.md": b"# Menu\nInstall and run."})
+    assert report["status"] == "complete"
+    assert all(c["score"] is not None for c in report["quality"]["categories"].values())
+
+
+def test_unrelated_jsx_syntax_errors_are_still_reported():
+    from codeverdict.parsing import parse
+
+    for bad in [b"<p>Play & drift {x & }</p>", b"<p>Play & drift</p> + ;"]:
+        assert parse("broken.tsx", b"const Page = () => " + bad)["syntax_errors"]

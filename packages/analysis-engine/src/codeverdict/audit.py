@@ -5,11 +5,10 @@ import re
 from collections import Counter, defaultdict
 from pathlib import PurePosixPath
 
-from tree_sitter import Parser
 
 from codeverdict.formats import check_text
 from codeverdict.imports import dependencies
-from codeverdict.parsing import GRAMMARS
+from codeverdict.parsing import syntax_tree
 
 RULES = {
     "nested-loop": (
@@ -147,8 +146,7 @@ def inspect_source(entry, data, bodies, record):
     path = entry["path"]
     language = entry["language"]
     tsx = path.lower().endswith((".tsx", ".jsx"))
-    grammar = "tsx" if path.lower().endswith(".tsx") else language
-    root = Parser(GRAMMARS[grammar]).parse(data).root_node
+    root = syntax_tree(path, data)
     calls = set()
     has_test = False
     public = documented = 0
